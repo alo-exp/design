@@ -4,6 +4,8 @@ Every Ālo Labs project gets the same website: a landing page, Docs and Help wri
 
 The kit is the `alo-site` command (`kit/bin/alo-site.mjs`), the build engine (`kit/engine/`), the page layouts (`kit/layouts/`), the search and docs script (`kit/client/docs.js`), the shared test suites (`kit/suites/`) and the scaffold (`kit/template/`). The house CSS, the house script, the fonts and the favicon come from `css/` and `assets/` in this repository. Nothing is copied into a site: a site depends on the kit at a pinned version, and the build reads everything from there.
 
+Building a site with a coding agent? Give it [`AGENT-PROMPT.md`](AGENT-PROMPT.md): a step-by-step brief for the best site the kit can make, from reading the house style to shipping.
+
 - [Create a site](#create-a-site)
 - [What the site owns](#what-the-site-owns)
 - [Configuration reference](#configuration-reference)

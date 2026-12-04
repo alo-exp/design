@@ -328,3 +328,53 @@ describe('the version in the docs is the version of the kit', () => {
     });
   }
 });
+
+// The prompt a coding agent follows to build a site with the kit. It sits at the root of the kit, the kit's guide and
+// the README send a reader to it, and it says only what the kit really does.
+const AGENT_PROMPT = 'kit/AGENT-PROMPT.md';
+
+describe(AGENT_PROMPT, () => {
+  test('the kit guide, the README and the skill send a reader to it', () => {
+    for (const file of [KIT_README, README, SKILL]) {
+      assert.ok(docText(file).includes('AGENT-PROMPT.md'), `${file} does not name AGENT-PROMPT.md`);
+    }
+  });
+
+  test('it walks an agent through the whole job, in order: read, create, fill, check, ship', () => {
+    const text = docText(AGENT_PROMPT);
+    const headings = [...text.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+    const steps = ['Read first', 'Create the site', 'Configure', 'Write the landing page', 'Write Docs and Help', 'Check', 'Ship', 'Keep it current'];
+    const at = steps.map((s) => headings.findIndex((h) => h.startsWith(s)));
+    assert.deepEqual(steps.filter((_, i) => at[i] < 0), [], 'missing steps');
+    assert.deepEqual([...at].sort((a, b) => a - b), at, 'steps out of order');
+  });
+
+  test('it names the commands, the files a site owns, the managed files and every check', () => {
+    const text = docText(AGENT_PROMPT);
+    const must = ['alo-site.mjs" create', '--name', '--repo', 'npm install', 'site.config.yaml', 'landing.html', 'content/', 'project.css', 'project.js',
+      'og.png', 'npm run og', 'npm test', 'npm run build', 'npm run test:browser', 'npm run preview', 'npm run doctor', 'npx playwright install chromium',
+      'npx alo-site upgrade', 'content/CONTRACT.md', 'playwright.config.js', '.github/workflows/pages.yml', 'package-lock.json', 'GitHub Actions',
+      'kit/README.md', 'DESIGN.md', 'DESIGN.dark.md', 'previews/', 'externalDocs', 'sections', 'allowedHosts', 'domain', '<!-- scene -->', '.hero-visual',
+      '{{asset}}', 'house accent', 'keywords', 'order', 'summary', 'title', 'group', 'index.md'];
+    assert.deepEqual(must.filter((s) => !text.includes(s)), []);
+  });
+
+  test('it states the hard rules: no copied house file, no colour, no raw HTML or image in content, no h1, one highlighted word', () => {
+    const text = docText(AGENT_PROMPT);
+    for (const re of [/never copy/i, /no colour/i, /raw HTML/, /no image/i, /no `#` heading|no h1/i, /one highlighted word|one word/i, /weight 500/, /Docs[^.\n]*contributors/, /Help[^.\n]*use/]) {
+      assert.match(text, re);
+    }
+  });
+
+  test('every repo path it names exists, it pins the kit version, and it holds no colour literal or forbidden spelling', () => {
+    const text = docText(AGENT_PROMPT);
+    const named = [...text.matchAll(/`((?:kit|css|assets|templates|previews|scripts|tokens)\/[^`\s]*|DESIGN(?:\.dark)?\.md)`/g)].map((m) => m[1].replace(/[.,;:)]+$/, '')).filter((p) => !/[<>*]/.test(p));
+    assert.ok(named.length >= 8, 'the prompt names repo paths');
+    assert.deepEqual(named.filter((p) => !existsSync(path.join(ROOT, p))), []);
+    const pins = [...text.matchAll(/github:alo-exp\/design#v(\d+\.\d+\.\d+)/g)].map((m) => m[1]);
+    assert.ok(pins.length > 0, 'shows the pin');
+    assert.deepEqual(pins.filter((v) => v !== PKG.version), []);
+    assert.doesNotMatch(text, /(?<![\w&])#[0-9a-fA-F]{3,8}(?![\w-])|\b(?:rgba?|hsla?|oklch)\(/);
+    assert.deepEqual(FORBIDDEN.filter((w) => text.toLowerCase().includes(w)), []);
+  });
+});
