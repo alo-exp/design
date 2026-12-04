@@ -1,0 +1,23 @@
+{
+  "name": "alo-design",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ālo Labs design system (DESIGN.md standard): tokens, themes and checks",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node scripts/build-tokens.mjs",
+    "test:browser": "playwright test --trace off"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "@fontsource-variable/hanken-grotesk": "5.3.0",
+    "@google/design.md": "0.4.0",
+    "@playwright/test": "1.65.0",
+    "yaml": "2.9.1"
+  }
+}

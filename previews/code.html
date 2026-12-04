@@ -1,0 +1,77 @@
+<!-- @dsCard group="Code" -->
+<!doctype html>
+<html lang="en" data-theme-key="alo-theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code · Ālo Labs design system</title>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script src="../assets/theme-init.js"></script>
+<link rel="preload" href="../assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/alo-fonts.css">
+<link rel="stylesheet" href="../css/alo-tokens.css">
+<link rel="stylesheet" href="../css/alo.css">
+<link rel="stylesheet" href="preview.css">
+<script src="../assets/alo.js" defer></script>
+</head>
+<body>
+<div class="pv-bar">
+  <div class="wrap">
+    <p class="label"><a class="pv-home" href="index.html">Ālo Labs design system</a> <span aria-hidden="true">/</span> Code</p>
+    <div class="nav-tools">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="i-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+<main id="main">
+  <section class="pv">
+    <div class="wrap">
+      <h2>Code blocks</h2>
+      <p class="pv-note">Geist Mono at 14px. Strings take the accent and comments the muted colour; nothing else is coloured.</p>
+      <div class="split">
+        <div class="a">
+          <div class="frame">
+            <div class="file"><span>.kite.toml</span><button class="copy" type="button" data-copy='since = "last-tag"' aria-label="Copy .kite.toml">Copy</button></div>
+<pre class="code" tabindex="0" aria-label="Contents of .kite.toml"><span class="c"># Where to start reading history</span>
+since  = <span class="s">"last-tag"</span>
+strict = true
+ignore = [<span class="s">"chore"</span>, <span class="s">"docs"</span>]</pre>
+          </div>
+        </div>
+        <div class="b">
+          <p>Inline code sits on the alternate surface: <code>kite check</code>, <code>--strict</code>.</p>
+          <p class="cmds"><span>Shell<code>kite check</code></span><span>CI<code>kite check --strict</code></span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="pv">
+    <div class="wrap">
+      <h2>Command list</h2>
+      <p class="pv-note">Numbered commands in a frame, each with a copy button.</p>
+      <div class="split">
+        <div class="a">
+          <div class="frame">
+            <div class="frame-bar">
+              <div class="seg" role="group" aria-label="Platform">
+                <button type="button" aria-pressed="true">macOS and Linux</button>
+                <button type="button" aria-pressed="false">Windows</button>
+              </div>
+            </div>
+            <ol class="cmd-list">
+              <li><span class="n">01</span><span class="what">Install</span><code>brew install kite</code><button class="copy" type="button" data-copy="brew install kite" aria-label="Copy: brew install kite">Copy</button></li>
+              <li><span class="n">02</span><span class="what">Check the current branch</span><code>kite check</code><button class="copy" type="button" data-copy="kite check" aria-label="Copy: kite check">Copy</button></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

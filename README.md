@@ -1,0 +1,110 @@
+# Ālo Labs design system
+
+The Ālo Labs design system, house style "Quiet dark": warm paper for every visitor by default, a near-black theme on request, one accent per project, and Hanken Grotesk with Geist Mono for type. The first site built on it is optimax.alolabs.dev.
+
+The system is a DESIGN.md file (tokens and rules), CSS for its components, whole-page templates, component previews and a Claude Code skill. Use it as a Claude Code plugin, in Claude Design, or by copying the files into a project.
+
+## The DESIGN.md standard
+
+DESIGN.md is a plain-text design spec. YAML front matter holds the tokens (colours, type, rounding, spacing and components), and the Markdown body holds the rules. Tools can lint and export the file. This repository follows the [DESIGN.md standard](https://github.com/google-labs-code/design.md).
+
+The reason to use it: the files are the source for everything else. The CSS is generated from `DESIGN.md`, `DESIGN.dark.md` and `tokens/extensions.json`, and the W3C token export and the Tailwind theme are generated from `DESIGN.md`, so the values and the rules cannot drift apart.
+
+`DESIGN.md` is the light theme and the canonical file. `DESIGN.dark.md` has the same tokens and prose with dark values, and it applies only under `<html data-theme="dark">`. Light is the default for every visitor. Nothing in the page CSS or scripts reads `prefers-color-scheme`; the favicon is the one exception. It sits on the browser's tab strip, so it follows the system theme.
+
+## What's in the box
+
+| Path | What it is |
+| --- | --- |
+| `DESIGN.md` | The light theme, canonical: tokens and rules. |
+| `DESIGN.dark.md` | The dark theme, with the same tokens and prose. |
+| `tokens/extensions.json` | Values DESIGN.md cannot express: fluid type sizes, translucent tints, shadows and breakpoints. |
+| `css/alo-fonts.css` | Self-hosted `@font-face` rules for the two fonts. |
+| `css/alo-tokens.css` | Generated custom properties for both themes. Do not edit. |
+| `css/alo.css` | The house components as classes, built only on the tokens. |
+| `assets/` | `assets/fonts/` (the two variable fonts with their licence texts), `assets/theme-init.js` (applies the theme before first paint), `assets/alo.js` (theme toggle, header menu, docs page list, copy buttons) and `assets/favicon.svg`. |
+| `templates/` | Whole pages: `templates/landing.html`, `templates/doc.html` and `templates/404.html`. Project spots are marked `PROJECT:`. |
+| `previews/` | One card per component group, each with the theme toggle. `previews/index.html` links them all. |
+| `skills/alo-design/SKILL.md` | The Claude Code skill: how to apply the system to a project. |
+| `scripts/` | `scripts/build-tokens.mjs` (generates the CSS and the dist files), `scripts/check-accent.mjs` (accent contrast) and `scripts/lib.mjs` (shared helpers). |
+| `dist/` | Generated W3C design tokens (`dist/tokens.dtcg.json`) and a Tailwind v4 theme (`dist/theme.tailwind.css`). |
+| `tests/`, `e2e/`, `playwright.config.js` | Node tests (`npm test`) and browser tests (`npm run test:browser`). |
+| `.claude-plugin/plugin.json` | The plugin manifest. |
+
+## Install
+
+### As a Claude Code plugin
+
+`alo-design` is being added to the Ālo Labs marketplace, the `alo-labs/agent-plugins` repository, in the same release as this plugin. Once it is listed, install it by running these in Claude Code:
+
+```
+/plugin marketplace add alo-labs/agent-plugins
+/plugin install alo-design@alo-labs
+```
+
+Once installed, Claude loads the `alo-design` skill when a request matches its description.
+
+### Without Claude
+
+Copy the files you need into your project, keeping `css/` and `assets/` side by side. The steps are in `skills/alo-design/SKILL.md`, section 2.
+
+### In Claude Design
+
+In the Design System in claude.ai, link this repository or upload its files. Every card in `previews/` except `previews/index.html` starts with a `<!-- @dsCard group="…" -->` comment that names its group. The Design System pane reads these markers.
+
+## Quick start for a new project
+
+1. Read `DESIGN.md` and `DESIGN.dark.md`, then open `previews/index.html` in a browser (see Development for the local server).
+2. Copy `css/alo-fonts.css`, `css/alo-tokens.css`, `css/alo.css`, `assets/fonts/`, `assets/theme-init.js`, `assets/alo.js`, `assets/favicon.svg` and one template from `templates/` into the project. Keep `css/` and `assets/` side by side.
+3. Set `<html data-theme-key="<project>-theme">`, the product name and the `PROJECT:` spots. Keep the ALPHA badge (`.badge-alpha`) while the project is in alpha.
+4. Set the project's accent (see below).
+5. Check it: lint the project's DESIGN.md if it has one, run the accent checker, and look at the pages at 390 and 1440 px in both themes.
+
+The skill has the full steps and the hard rules. Claude uses it when a request to build or restyle a page in this style matches its description.
+
+## Changing the accent
+
+A project changes four tokens per theme and nothing else: `--accent-fill`, `--on-accent`, `--accent` and `--accent-soft`. The skill shows where they go: a project stylesheet loaded after `css/alo.css`, with the light values on `:root` and the dark values on `:root[data-theme="dark"]`, plus the one accent colour in `assets/favicon.svg`.
+
+Check the pairs before you ship. The checker reads the four tokens for each theme from a JSON file. This is the shape, with the Optimax values, which are the reference accent:
+
+```json
+{
+  "light": { "accent-fill": "#D2400C", "on-accent": "#FFFFFF", "accent": "#AE3306", "accent-soft": "rgba(210,64,12,.11)" },
+  "dark": { "accent-fill": "#FF6B35", "on-accent": "#160703", "accent": "#FF8A5C", "accent-soft": "rgba(255,107,53,.13)" }
+}
+```
+
+```sh
+node scripts/check-accent.mjs /path/to/accent.json
+```
+
+The checker prints `ok` and exits 0 when every pair reaches 4.5:1. Exit 1 lists the failing pairs, and exit 2 means the file could not be read. The neutrals come from this repository's DESIGN files. Run without a file, the checker tests the shipped reference accent.
+
+## Token pipeline
+
+1. Edit the front matter of `DESIGN.md` and `DESIGN.dark.md`, or the extra values in `tokens/extensions.json`.
+2. Run `npm run build`. It runs `scripts/build-tokens.mjs`, which writes `css/alo-tokens.css`, `dist/tokens.dtcg.json` and `dist/theme.tailwind.css`. Do not edit those three files by hand.
+3. Run `npm test`. It runs the Node tests in `tests/`. Among other things they check that the generated files match a fresh build, that both DESIGN files lint with no errors and no warnings, that every text and accent pair reaches 4.5:1, and that the house components use only tokens.
+4. Run `npm run test:browser` for the browser tests in `e2e/`. They open every preview and template in both themes at 360, 768 and 1440 px, and fail on sideways scrolling, console errors or any request to another host. The first time, run `npx playwright install chromium`.
+
+## Fonts and licences
+
+- Hanken Grotesk sets all text, at weights 400, 500 and 600. Its `latin-ext` file carries the Ā of Ālo Labs.
+- Geist Mono sets code.
+- Both are variable fonts from the `@fontsource-variable` packages, pinned in `package.json`. The files in `assets/fonts/` are byte-for-byte copies, which `tests/fonts.test.js` checks.
+- Both fonts are under the SIL Open Font License 1.1. Their licence texts are in `assets/fonts/`.
+- The rest of the repository is MIT licensed: see [LICENSE](LICENSE).
+
+## Development
+
+Requires Node.js 22 or later. Run `npm install` once before the build, the tests or the accent checker.
+
+To look at the previews and templates in a browser, run `node e2e/server.mjs` and open `http://127.0.0.1:4319/previews/index.html`. The server takes a port as its argument; 4319 is the default.
+
+`tests/drift.test.js` compares `css/alo-tokens.css` with the Optimax site's stylesheet when that checkout is present. Otherwise it skips the check.
+
+## Checks for a project
+
+- Lint a project's own DESIGN.md with `npx -p @google/design.md designmd lint DESIGN.md`. It must report no errors and no warnings.
+- Run `node scripts/check-accent.mjs` from the repository root to check the shipped reference accent, or pass it a JSON file to check another accent.
