@@ -139,6 +139,13 @@ describe(README, () => {
       'skills/alo-design/SKILL.md', 'scripts/', 'dist/', 'tests/', 'e2e/', '.claude-plugin/plugin.json'];
     assert.deepEqual(parts.filter((p) => !text.includes(`\`${p}`)), []);
   });
+
+  test('it says the plugin is listed in the Ālo Labs marketplace, not that it is pending', () => {
+    const text = docText(README);
+    assert.equal(text.includes('is being added'), false);
+    assert.equal(text.includes('Once it is listed'), false);
+    assert.equal(text.includes('is listed in the Ālo Labs marketplace'), true);
+  });
 });
 
 // Review fixes: the prose must say exactly what the code does.
@@ -194,7 +201,6 @@ describe('the prose matches the code', () => {
     assert.match(t, /\[LICENSE\]\(LICENSE\)/);
     assert.doesNotMatch(t, /as declared|state\.\s*$|as `package\.json`/m);
     assert.doesNotMatch(t, /will not find the plugin/);
-    assert.match(t, /once (it is )?listed/i);
   });
 
   test('tests and scripts cite DESIGN.md, not a DESIGN-SYSTEM.md that does not exist', () => {
