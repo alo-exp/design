@@ -195,12 +195,14 @@ repo: http://example.org/x
 
   test('sections: kebab-case ids, unique, with a label and a summary', () => {
     const sections = (body) => errorsOf(`${BASE}sections:\n${body}`);
-    assert.ok(sections('  - { id: Docs, label: Docs, summary: Some words here }\n').some((e) => /sections\[0\]\.id/.test(e)));
+    assert.ok(sections('  - { id: Docs, label: Docs, summary: Some words here }\n  - { id: help, label: Help, summary: Some words here }\n').some((e) => /sections\[0\]\.id/.test(e)));
     assert.ok(sections('  - { id: docs, label: Docs, summary: Some words here }\n  - { id: docs, label: Other, summary: Some words here }\n').some((e) => /duplicate section id "docs"/.test(e)));
-    assert.ok(sections('  - { id: assets, label: Assets, summary: Some words here }\n').some((e) => /sections\[0\]\.id: "assets" is reserved/.test(e)));
-    assert.ok(sections('  - { id: docs, label: "", summary: Some words here }\n').some((e) => /sections\[0\]\.label/.test(e)));
-    assert.ok(sections('  []\n').some((e) => /sections: must list at least one section/.test(e)));
-    assert.deepEqual(sections('  - { id: guide, label: Guide, summary: Some words here }\n'), []);
+    assert.ok(sections('  - { id: assets, label: Assets, summary: Some words here }\n  - { id: help, label: Help, summary: Some words here }\n').some((e) => /sections\[0\]\.id: "assets" is reserved/.test(e)));
+    assert.ok(sections('  - { id: docs, label: "", summary: Some words here }\n  - { id: help, label: Help, summary: Some words here }\n').some((e) => /sections\[0\]\.label/.test(e)));
+    assert.ok(sections('  []\n').some((e) => /sections: must list 2 to 4 sections/.test(e)));
+    assert.ok(sections('  - { id: guide, label: Guide, summary: Some words here }\n').some((e) => /sections: must list 2 to 4 sections/.test(e)), 'each section searches the other, so there are at least two');
+    assert.deepEqual(sections('  - { id: guide, label: Guide, summary: Some words here }\n  - { id: faq, label: FAQ, summary: Some words here }\n'), []);
+    assert.ok(sections(['a', 'b', 'c', 'd', 'e'].map((id) => `  - { id: ${id}, label: ${id}, summary: Some words here }\n`).join('')).some((e) => /must list 2 to 4 sections/.test(e)));
   });
 
   test('external docs: file, section, slug, title, order, summary and 3 to 12 keywords', () => {

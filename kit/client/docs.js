@@ -1,9 +1,9 @@
-// Docs and Help pages: fuzzy search over the section's index, the collapsible page
-// list on narrow screens and the on-this-page marker. No network access: the index
+// Docs and Help pages: fuzzy search over the section's index and the on-this-page marker. (The page
+// list that folds on narrow screens is in assets/alo.js.) No network access: the index
 // is a script the page has already loaded (window.ALO_SEARCH_INDEX). The global AloSearch
 // exposes the scorer; nothing else here is project-specific.
 (() => {
-  // ----- Scorer: pure functions, also unit-tested in tests/search.test.js. -----
+  // ----- Scorer: pure functions, also unit-tested in tests/kit-search.test.js. -----
   const WEIGHTS = { title: 5, keywords: 4, headings: 2, summary: 2, body: 1 };
   const EXACT = 1; const PREFIX = 0.7; const TYPO = 0.45; const TYPO_IN_PREFIX = 0.35; const TWO_TYPOS = 0.25; const TWO_TYPOS_IN_PREFIX = 0.2;
   const WORD = /[\p{L}\p{N}]+/gu;
@@ -185,17 +185,6 @@
     for (const part of parts) node.append(part.hit ? element('mark', '', part.text) : part.text);
     return node;
   };
-
-  // Page list: collapsed behind a button on narrow screens.
-  const side = document.getElementById('doc-side');
-  const menu = document.getElementById('doc-menu-toggle');
-  if (side && menu) {
-    const setOpen = (open) => {
-      side.classList.toggle('open', open);
-      menu.setAttribute('aria-expanded', String(open));
-    };
-    menu.addEventListener('click', () => setOpen(!side.classList.contains('open')));
-  }
 
   // On this page: mark the section being read.
   const tocLinks = [...document.querySelectorAll('.doc-toc a')];

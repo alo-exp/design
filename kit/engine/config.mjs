@@ -165,8 +165,8 @@ export function validateConfig(raw, { dir }) {
   const name = out.name ?? 'the project';
   if ('sections' in raw && raw.sections !== null) {
     if (!Array.isArray(raw.sections)) add('sections', 'must be a list of { id, label, summary }');
-    else if (raw.sections.length === 0) add('sections', 'must list at least one section');
     else {
+      if (raw.sections.length < 2 || raw.sections.length > 4) add('sections', `must list 2 to 4 sections (each one's search offers the other), got ${raw.sections.length}`);
       const seen = new Set();
       out.sections = raw.sections.map((item, i) => {
         const where = `sections[${i}]`;

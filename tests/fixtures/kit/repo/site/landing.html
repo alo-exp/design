@@ -1,0 +1,89 @@
+  <section class="hero" data-enter aria-labelledby="h-hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <a class="pill e" href="{{repo}}/releases"><i aria-hidden="true"></i><span data-version="{{version}}">v{{version}} · MIT · runs locally</span></a>
+        <h1 id="h-hero" class="e e2">Small jobs, <span class="hl">finished</span> sooner</h1>
+        <p class="lead e e3"><strong>Nothing waits in the queue.</strong> {{name}} takes a job from the queue, runs it in stages and writes a report you can act on.</p>
+        <div class="actions e e4">
+          <a class="btn" href="#install">Install in one command</a>
+          <a class="btn btn--ghost" href="{{asset}}docs/">Read the docs</a>
+        </div>
+      </div>
+      <!-- scene -->
+      <div class="hero-visual sample-flow" role="img" aria-label="Three stages in a row: queue, batch and report.">
+        <div class="sample-stage s1"><b>Queue</b><span>Jobs wait here</span></div>
+        <div class="sample-stage s2"><b>Batch</b><span>Grouped by size</span></div>
+        <div class="sample-stage s3"><b>Report</b><span>Written at the end</span></div>
+      </div>
+      <!-- /scene -->
+    </div>
+  </section>
+
+  <section id="how" class="alt" aria-labelledby="h-how">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="h-how">A small tool that stays out of the way</h2>
+        <p class="lead">{{name}} runs where you already work, reads only what it needs and writes nothing until you ask.</p>
+      </div>
+      <div class="rows">
+        <div class="row"><span class="n">01</span><span class="k">Input</span><h3>Your queue</h3><p>The jobs that are waiting, as they are.</p></div>
+        <div class="row"><span class="n">02</span><span class="k">Run</span><h3>{{name}} <small>local</small></h3><p>Each job runs in the stage that fits its size.</p></div>
+        <div class="row"><span class="n">03</span><span class="k">Output</span><h3>A report you can act on</h3><p>Plain text by default, JSON for tools.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" aria-labelledby="h-features">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="h-features">Three checks before every report</h2>
+        <p class="lead">Each one is small on its own. Together they keep the report honest.</p>
+      </div>
+      <div class="cards">
+        <article class="card"><p class="label">Read</p><h3>The queue as it is</h3><p>{{name}} reads the waiting jobs and groups each by the kind of work it needs.</p></article>
+        <article class="card"><p class="label">Compare</p><h3>Every job against its stage</h3><p>A job in the wrong stage is moved, and the move is noted.</p></article>
+        <article class="card"><p class="label">Report</p><h3>What changed, in plain words</h3><p>The report lists each move and exits nonzero when any job failed.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="alt" aria-labelledby="h-install">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="h-install">Install in one command</h2>
+        <p class="lead">Pick your system, copy the command and run it in any folder.</p>
+      </div>
+      <div class="split">
+        <div class="a">
+          <div class="frame">
+            <div class="frame-bar">
+              <div class="seg" role="tablist" aria-label="System">
+                <button type="button" role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="true">Linux</button>
+                <button type="button" role="tab" id="tab-macos" aria-controls="panel-macos" aria-selected="false" tabindex="-1">macOS</button>
+              </div>
+            </div>
+            <div role="tabpanel" id="panel-linux" aria-labelledby="tab-linux">
+              <ol class="cmd-list">
+                <li><span class="n">01</span><span class="what">Install the package</span><code>sample install</code><button class="copy" type="button" data-copy="sample install" aria-label="Copy the install command">Copy</button></li>
+                <li><span class="n">02</span><span class="what">Run it once</span><code>sample run</code><button class="copy" type="button" data-copy="sample run" aria-label="Copy the run command">Copy</button></li>
+              </ol>
+            </div>
+            <div role="tabpanel" id="panel-macos" aria-labelledby="tab-macos" hidden>
+              <ol class="cmd-list">
+                <li><span class="n">01</span><span class="what">Install the package</span><code>sample install --brew</code><button class="copy" type="button" data-copy="sample install --brew" aria-label="Copy the install command">Copy</button></li>
+                <li><span class="n">02</span><span class="what">Run it once</span><code>sample run</code><button class="copy" type="button" data-copy="sample run" aria-label="Copy the run command">Copy</button></li>
+              </ol>
+            </div>
+          </div>
+          <p class="note">First time? The <a class="link" href="{{asset}}help/install/">install guide</a> shows what you will see, and <a class="link" href="{{asset}}help/">Help</a> covers troubleshooting.</p>
+        </div>
+        <div class="b">
+          <ul class="checks">
+            <li><span>Runs locally</span></li>
+            <li><span>Reads only the queue</span></li>
+            <li><span>Never rewrites a job</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
