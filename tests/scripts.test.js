@@ -57,7 +57,7 @@ describe('generic scripts and favicon', () => {
     const svg = read('assets', 'favicon.svg');
     const NEUTRALS = new Set(['#16171a', '#f1f1ee']);
     const accents = [...new Set([...svg.matchAll(/#[0-9a-fA-F]{6}\b/g)].map((m) => m[0].toLowerCase()))].filter((h) => !NEUTRALS.has(h));
-    assert.deepEqual(accents, ['#d2400c'], 'the only non-neutral colour is the reference accent-fill');
+    assert.deepEqual(accents, ['#f72585'], 'the only non-neutral colour is the reference accent-fill, hot pink #F72585');
     assert.match(svg, /<!--[\s\S]*PROJECT:[\s\S]*-->/);
   });
 });

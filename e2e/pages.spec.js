@@ -186,3 +186,41 @@ for (const [url, { main, inline }] of Object.entries(TARGETS)) {
     expect(small).toEqual([]);
   });
 }
+
+// The accent, read from the computed styles. The headline highlight is large display text, so it carries
+// on-accent-large: near-black in light, white in dark. The selection and the small text on accent-fill keep on-accent.
+const ACCENT = {
+  light: { fill: 'rgb(247, 37, 133)', ink: 'rgb(26, 6, 16)', highlight: 'rgb(26, 6, 16)' },
+  dark: { fill: 'rgb(247, 37, 133)', ink: 'rgb(26, 6, 16)', highlight: 'rgb(255, 255, 255)' },
+};
+const setTheme = async (page, theme) => {
+  if (theme !== 'dark') return;
+  const key = await themeKey(page);
+  await page.evaluate((k) => localStorage.setItem(k, 'dark'), key);
+  await page.reload({ waitUntil: 'networkidle' });
+};
+
+for (const theme of ['light', 'dark']) {
+  test(`previews/hero.html ${theme}: the headline highlight is accent-fill behind on-accent-large text`, async ({ page }) => {
+    await page.goto('previews/hero.html', { waitUntil: 'networkidle' });
+    await setTheme(page, theme);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const hl = await page.locator('h1 .hl').evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { background: s.backgroundColor, color: s.color };
+    });
+    expect(hl).toEqual({ background: ACCENT[theme].fill, color: ACCENT[theme].highlight });
+  });
+
+  test(`previews/colors.html ${theme}: the selection and the small text on accent-fill use on-accent`, async ({ page }) => {
+    await page.goto('previews/colors.html', { waitUntil: 'networkidle' });
+    await setTheme(page, theme);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const selection = await page.evaluate(() => {
+      const s = getComputedStyle(document.querySelector('h2'), '::selection');
+      return { background: s.backgroundColor, color: s.color };
+    });
+    expect(selection).toEqual({ background: ACCENT[theme].fill, color: ACCENT[theme].ink });
+    expect(await page.locator('.lost-code').evaluate((el) => getComputedStyle(el).color)).toBe(ACCENT[theme].ink);
+  });
+}

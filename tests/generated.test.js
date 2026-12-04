@@ -34,6 +34,20 @@ describe('generated files', () => {
     assert.doesNotMatch(css, /@import|url\(/, 'no requests to other hosts');
   });
 
+  test('css/alo-tokens.css carries the five reference accent tokens in each theme', () => {
+    const css = read('css/alo-tokens.css');
+    const block = (re) => Object.fromEntries([...css.match(re)[1].matchAll(/(--[\w-]+):([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+    const accent = (b) => Object.fromEntries(Object.entries(b).filter(([k]) => /^--(accent|on-accent)/.test(k)));
+    assert.deepEqual(accent(block(/:root\{([^}]*)\}/)), {
+      '--accent-fill': '#F72585', '--on-accent': '#1A0610', '--on-accent-large': '#1A0610', '--accent': '#BC0261',
+      '--accent-soft': 'rgba(247,37,133,.11)',
+    });
+    assert.deepEqual(accent(block(/:root\[data-theme="dark"\]\{([^}]*)\}/)), {
+      '--accent-fill': '#F72585', '--on-accent': '#1A0610', '--on-accent-large': '#FFFFFF', '--accent': '#FF689E',
+      '--accent-soft': 'rgba(247,37,133,.13)',
+    });
+  });
+
   test('dist/tokens.dtcg.json is W3C design-token JSON with the colours', () => {
     const json = JSON.parse(read('dist/tokens.dtcg.json'));
     assert.ok(json.colors ?? json.color, 'no colour group');

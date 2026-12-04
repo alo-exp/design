@@ -21,12 +21,12 @@
     "light": {
       "border": "rgba(22,23,26,.15)",
       "border-faint": "rgba(22,23,26,.08)",
-      "accent-soft": "rgba(210,64,12,.11)"
+      "accent-soft": "rgba(247,37,133,.11)"
     },
     "dark": {
       "border": "rgba(241,241,238,.15)",
       "border-faint": "rgba(241,241,238,.08)",
-      "accent-soft": "rgba(255,107,53,.13)"
+      "accent-soft": "rgba(247,37,133,.13)"
     }
   }
 }

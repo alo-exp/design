@@ -36,14 +36,14 @@ Copy `templates/doc.html` or `templates/404.html` instead when that is the page 
 
 ## 3. Choose the project accent
 
-Override the four accent tokens and nothing else: `--accent-fill`, `--on-accent`, `--accent` and `--accent-soft`.
+Override the five accent tokens and nothing else: `--accent-fill`, `--on-accent`, `--on-accent-large`, `--accent` and `--accent-soft`.
 
-1. In the project stylesheet, set the four tokens on `:root` to the light values, and the same four on `:root[data-theme="dark"]` to the dark values. That selector outranks `:root`, so the dark values need it.
+1. In the project stylesheet, set the five tokens on `:root` to the light values, and the same five on `:root[data-theme="dark"]` to the dark values. That selector outranks `:root`, so the dark values need it.
 2. Change the one accent colour in `assets/favicon.svg` to the light `--accent-fill` value.
-3. Put the eight values (four per theme) in a JSON file shaped like this:
+3. Put the ten values (five per theme) in a JSON file shaped like this:
 
 ```json
-{"light": {"accent-fill": "...", "on-accent": "...", "accent": "...", "accent-soft": "..."}, "dark": {"accent-fill": "...", "on-accent": "...", "accent": "...", "accent-soft": "..."}}
+{"light": {"accent-fill": "...", "on-accent": "...", "on-accent-large": "...", "accent": "...", "accent-soft": "..."}, "dark": {"accent-fill": "...", "on-accent": "...", "on-accent-large": "...", "accent": "...", "accent-soft": "..."}}
 ```
 
 Then run the checker on that file:
@@ -52,7 +52,7 @@ Then run the checker on that file:
 node "${CLAUDE_PLUGIN_ROOT}/scripts/check-accent.mjs" /path/to/accent.json
 ```
 
-4. Read the result. `ok` with exit 0 means every pair reaches 4.5:1. Exit 1 lists the failing pairs; change the accent and run it again. Exit 2 means the file could not be read. The checker tests `on-accent` on `accent-fill`, `accent` on `background`, `background-alt` and `surface`, and `accent` on the tint over both page backgrounds. With no argument it checks the shipped reference accent, not your project's.
+4. Read the result. `ok` with exit 0 means every pair reaches 4.5:1. Exit 1 lists the failing pairs; change the accent and run it again. Exit 2 means the file could not be read. The checker tests `on-accent` on `accent-fill` at 4.5:1; `on-accent-large` on `accent-fill` at 3:1, the large-text minimum for the headline highlight; `accent` on `background`, `background-alt` and `surface` at 4.5:1; and `accent` on the tint over both page backgrounds at 4.5:1. With no argument it checks the shipped reference accent, not your project's.
 5. Run `npm install` in the plugin root once before the first check. The checker imports the `yaml` package; without it the script stops with "Cannot find package 'yaml'".
 
 ## 4. Build pages with the house classes
@@ -97,7 +97,7 @@ Target sizes: every main control in the house (`.btn`, `.btn--sm`, `.icon-btn`, 
 
 A project that keeps its own design file copies `DESIGN.md` and `DESIGN.dark.md` from the plugin root into its repository, then changes these in both files:
 
-- `name` and `description` in the front matter, and the Overview sentence that names the Optimax accent as the reference.
-- The four accent colours in the front matter. `accent-soft` is stored opaque, so use the colour the tint makes over `background` (over the dark background in `DESIGN.dark.md`).
+- `name` and `description` in the front matter, and the Overview sentence that names the reference accent.
+- The five accent colours in the front matter. `accent-soft` is stored opaque, so use the colour the tint makes over `background` (over the dark background in `DESIGN.dark.md`).
 
 Leave the neutrals, the type and the spacing as they are, so the project stays on the house system. Then lint `DESIGN.md` with the command in step 6, and run the accent checker on the four tokens per theme. The linter checks contrast only for the pairs its components declare, so the accent checker is the check for every accent pair.

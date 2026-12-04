@@ -64,14 +64,14 @@ The skill has the full steps and the hard rules. Claude uses it when a request t
 
 ## Changing the accent
 
-A project changes four tokens per theme and nothing else: `--accent-fill`, `--on-accent`, `--accent` and `--accent-soft`. The skill shows where they go: a project stylesheet loaded after `css/alo.css`, with the light values on `:root` and the dark values on `:root[data-theme="dark"]`, plus the one accent colour in `assets/favicon.svg`.
+A project changes five tokens per theme and nothing else: `--accent-fill`, `--on-accent`, `--on-accent-large`, `--accent` and `--accent-soft`. The skill shows where they go: a project stylesheet loaded after `css/alo.css`, with the light values on `:root` and the dark values on `:root[data-theme="dark"]`, plus the one accent colour in `assets/favicon.svg`.
 
-Check the pairs before you ship. The checker reads the four tokens for each theme from a JSON file. This is the shape, with the Optimax values, which are the reference accent:
+Check the pairs before you ship. The checker reads the five tokens for each theme from a JSON file. This is the shape, with the reference accent values (hot pink `#F72585`):
 
 ```json
 {
-  "light": { "accent-fill": "#D2400C", "on-accent": "#FFFFFF", "accent": "#AE3306", "accent-soft": "rgba(210,64,12,.11)" },
-  "dark": { "accent-fill": "#FF6B35", "on-accent": "#160703", "accent": "#FF8A5C", "accent-soft": "rgba(255,107,53,.13)" }
+  "light": { "accent-fill": "#F72585", "on-accent": "#1A0610", "on-accent-large": "#1A0610", "accent": "#BC0261", "accent-soft": "rgba(247,37,133,.11)" },
+  "dark": { "accent-fill": "#F72585", "on-accent": "#1A0610", "on-accent-large": "#FFFFFF", "accent": "#FF689E", "accent-soft": "rgba(247,37,133,.13)" }
 }
 ```
 
@@ -79,13 +79,13 @@ Check the pairs before you ship. The checker reads the four tokens for each them
 node scripts/check-accent.mjs /path/to/accent.json
 ```
 
-The checker prints `ok` and exits 0 when every pair reaches 4.5:1. Exit 1 lists the failing pairs, and exit 2 means the file could not be read. The neutrals come from this repository's DESIGN files. Run without a file, the checker tests the shipped reference accent.
+The checker prints `ok` and exits 0 when every pair reaches its ratio: 4.5:1 for text, and 3:1 for `on-accent-large` on `accent-fill`, which is large display text only. Exit 1 lists the failing pairs, and exit 2 means the file could not be read. The neutrals come from this repository's DESIGN files. Run without a file, the checker tests the shipped reference accent.
 
 ## Token pipeline
 
 1. Edit the front matter of `DESIGN.md` and `DESIGN.dark.md`, or the extra values in `tokens/extensions.json`.
 2. Run `npm run build`. It runs `scripts/build-tokens.mjs`, which writes `css/alo-tokens.css`, `dist/tokens.dtcg.json` and `dist/theme.tailwind.css`. Do not edit those three files by hand.
-3. Run `npm test`. It runs the Node tests in `tests/`. Among other things they check that the generated files match a fresh build, that both DESIGN files lint with no errors and no warnings, that every text and accent pair reaches 4.5:1, and that the house components use only tokens.
+3. Run `npm test`. It runs the Node tests in `tests/`. Among other things they check that the generated files match a fresh build, that both DESIGN files lint with no errors (the dark file's one expected large-text warning on the highlight is allowed, and no other warning), that every text and accent pair reaches its ratio (4.5:1, or 3:1 for the large-text highlight), and that the house components use only tokens.
 4. Run `npm run test:browser` for the browser tests in `e2e/`. They open every preview and template in both themes at 360, 768 and 1440 px, and fail on sideways scrolling, console errors or any request to another host. The first time, run `npx playwright install chromium`.
 
 ## Fonts and licences

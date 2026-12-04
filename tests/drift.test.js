@@ -27,7 +27,7 @@ export function parseTokens(css) {
 
 const HOUSE_VARS = ['--bg', '--bg-2', '--surface', '--surface-2', '--ink', '--muted', '--line', '--line-2', '--btn-bg', '--btn-ink',
   '--shadow', '--sans', '--mono', '--t-h1', '--t-h2', '--t-h3', '--t-lead', '--t-body', '--t-small', '--t-label', '--nav', '--gut',
-  '--padt', '--padb', '--gap', '--r-1', '--r-2', '--ease', '--accent-fill', '--on-accent', '--accent', '--accent-soft'];
+  '--padt', '--padb', '--gap', '--r-1', '--r-2', '--ease', '--accent-fill', '--on-accent', '--on-accent-large', '--accent', '--accent-soft'];
 
 describe('alo-tokens.css matches the Optimax site', { skip: existsSync(HOUSE_CSS) ? false : `${HOUSE_CSS} is absent; anti-drift check skipped` }, () => {
   const house = () => parseTokens(readFileSync(HOUSE_CSS, 'utf8'));

@@ -34,6 +34,17 @@ describe(FILE, () => {
     assert.deepEqual([...used].filter((v) => !known.has(v)), []);
   });
 
+  test('var(--on-accent-large) is read only by the headline highlight rule', () => {
+    const uses = [...load().matchAll(/([^{}]+)\{[^{}]*var\(--on-accent-large\)[^{}]*\}/g)].map((m) => m[1].trim());
+    assert.deepEqual(uses, [':is(h1,h2) .hl']);
+  });
+
+  test('::selection and the small text on accent-fill keep var(--on-accent)', () => {
+    const css = load();
+    assert.match(css, /::selection\{[^}]*color:var\(--on-accent\)/);
+    assert.match(css, /\.lost-code\{[^}]*color:var\(--on-accent\)/);
+  });
+
   test('has no colour literals (hex, rgb(), hsl(), named colours)', () => {
     const css = load();
     const hits = [

@@ -29,6 +29,7 @@ function colorVars(fm, theme) {
 }
 const accentVars = (fm, theme) => [
   ['--accent-fill', fm.colors['accent-fill']], ['--on-accent', fm.colors['on-accent']],
+  ['--on-accent-large', fm.colors['on-accent-large']],
   ['--accent', fm.colors.accent], ['--accent-soft', ext.rgba[theme]['accent-soft']],
 ];
 
