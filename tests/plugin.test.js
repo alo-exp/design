@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { read } from './helpers.mjs';
+import { existsSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { ROOT, read } from './helpers.mjs';
 
 test('.claude-plugin/plugin.json describes the alo-design plugin', () => {
   const p = JSON.parse(read('.claude-plugin', 'plugin.json'));
@@ -32,6 +34,19 @@ test('the site kit engine runs on exactly pinned dependencies: marked and yaml (
   assert.deepEqual(pkg.dependencies, { marked: '18.4.0', yaml: '2.9.1' });
   assert.equal(pkg.devDependencies.yaml, undefined);
   for (const [name, version] of Object.entries(pkg.dependencies)) assert.match(version, /^\d+\.\d+\.\d+$/, `${name} must be pinned exactly`);
+});
+
+test('the package exposes the site kit: the alo-site command, the engine and the shared suites, and ships only what a site needs', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert.deepEqual(pkg.bin, { 'alo-site': 'kit/bin/alo-site.mjs' });
+  assert.deepEqual(pkg.exports, {
+    './site': './kit/engine/build.mjs', './site/unit': './kit/suites/unit.mjs', './site/e2e': './kit/suites/e2e.mjs', './package.json': './package.json',
+  });
+  for (const file of [...Object.values(pkg.exports), pkg.bin['alo-site']]) assert.ok(existsSync(path.join(ROOT, file)), `${file} is missing`);
+  for (const dir of ['kit', 'css', 'assets', 'templates']) assert.ok(pkg.files.includes(dir), `files lacks ${dir}`);
+  assert.ok(!pkg.files.some((f) => /tests|node_modules|e2e/.test(f)));
+  assert.match(read('kit', 'bin', 'alo-site.mjs'), /^#!\/usr\/bin\/env node\n/);
+  assert.ok(statSync(path.join(ROOT, 'kit', 'bin', 'alo-site.mjs')).mode & 0o111, 'the command is executable');
 });
 
 test('the lockfile is committed and node_modules is ignored', () => {

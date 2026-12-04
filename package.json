@@ -3,6 +3,23 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "alo-site": "kit/bin/alo-site.mjs"
+  },
+  "exports": {
+    "./site": "./kit/engine/build.mjs",
+    "./site/unit": "./kit/suites/unit.mjs",
+    "./site/e2e": "./kit/suites/e2e.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "kit",
+    "css",
+    "assets",
+    "templates",
+    "LICENSE",
+    "README.md"
+  ],
   "description": "Ālo Labs design system (DESIGN.md standard): tokens, themes and checks",
   "license": "MIT",
   "engines": {

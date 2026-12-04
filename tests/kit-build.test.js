@@ -330,6 +330,16 @@ cta: { label: Get it, href: "help/install/" }
     assert.match(await read(out, '404.html'), /<a class="btn btn--ghost" href="\/sample\/guide\/">Guide<\/a>/);
   });
 
+  test('a configured domain writes CNAME, whatever the base the site is built for', async () => {
+    const site = copySite((s) => editConfig(s, (t) => t.replace('url: https://alo-exp.github.io/sample/\n', 'domain: sample.alolabs.dev\n')));
+    const { out, result } = await built(site, 'https://sample.alolabs.dev/');
+    assert.equal(await read(out, 'CNAME'), 'sample.alolabs.dev\n');
+    assert.equal((await build({ siteDir: site, outDir: out })).root, 'https://sample.alolabs.dev/', 'the domain is also the default url');
+    assert.equal(result.config.domain, 'sample.alolabs.dev');
+    const none = await built(copySite());
+    assert.ok(!(await listFiles(none.out)).includes('CNAME'));
+  });
+
   test('project.css and project.js are optional', async () => {
     const site = copySite((s) => { rmSync(path.join(s, 'project.css')); rmSync(path.join(s, 'project.js')); });
     const { out } = await built(site);

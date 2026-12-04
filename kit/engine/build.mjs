@@ -11,53 +11,16 @@
 // optional project.css and project.js, and og.png. Everything else (layouts, partials, house CSS and
 // script, fonts, favicon, search client) comes from the kit. All inputs are read and checked before
 // anything is written, so a broken page leaves no half-built site.
-import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ConfigError, KIT_ROOT, loadConfig, repoRootOf } from './config.mjs';
 import { escapeHtml, loadContent, searchIndexScript } from './content.mjs';
+import { assertOgFile } from './og.mjs';
+import { brandValues, landingValues, bundleCss, hashed, kitAssets, layouts, normaliseSiteUrl, optional, render } from './shared.mjs';
 
-const layouts = path.join(KIT_ROOT, 'kit', 'layouts');
-const kitAssets = path.join(KIT_ROOT, 'assets');
-const kitCss = path.join(KIT_ROOT, 'css');
-
-// Accepts the root with or without a trailing slash; returns it with one. `fallback` is used when there is no value.
-export function normaliseSiteUrl(value, fallback) {
-  const input = (value ?? '').trim() || fallback;
-  if (!input) throw new Error('SITE_URL is not set and the configuration has no url');
-  let url;
-  try { url = new URL(input); } catch { throw new Error(`SITE_URL is not a URL: ${input}`); }
-  if (url.protocol !== 'https:' || url.search || url.hash || url.username || url.password) {
-    throw new Error(`SITE_URL must be an https origin and path with no query or fragment: ${input}`);
-  }
-  const base = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
-  return { root: url.origin + base, base };
-}
-
-export const hashed = (name, ext, content) => `assets/${name}.${createHash('sha256').update(content).digest('hex').slice(0, 10)}.${ext}`;
-
-// Strict renderer: every {{key}} must have a value, so a typo fails the build instead of shipping.
-export function render(template, values, where = 'a layout') {
-  return template.replace(/\{\{(\w+)\}\}/g, (match, key) => {
-    if (!(key in values)) throw new Error(`${where}: unknown template value ${match}`);
-    return values[key];
-  });
-}
-
-const optional = async (file) => (existsSync(file) ? readFile(file, 'utf8') : '');
-
-// The one stylesheet: fonts, house tokens, house CSS, then the project's own. The CSS lives in assets/, so
-// the font URLs written for css/ (../assets/fonts/) become fonts/.
-export async function bundleCss(siteDir) {
-  const parts = await Promise.all(['alo-fonts.css', 'alo-tokens.css', 'alo.css'].map((file) => readFile(path.join(kitCss, file), 'utf8')));
-  const project = await optional(path.join(siteDir, 'project.css'));
-  return [...parts, project].filter(Boolean).map((part) => part.trim()).join('\n\n').replaceAll('url("../assets/fonts/', 'url("fonts/') + '\n';
-}
-
-// The landing page's own content, with the values the site's author may use in it.
-const LANDING_KEYS = ['asset', 'root', 'version', 'name', 'slug', 'tagline', 'description', 'repo'];
+export { bundleCss, hashed, normaliseSiteUrl, render };
 
 export async function build({ siteDir = process.cwd(), siteUrl = process.env.SITE_URL, outDir, contentDir, externalRoot } = {}) {
   const dir = path.resolve(siteDir);
@@ -85,7 +48,7 @@ export async function build({ siteDir = process.cwd(), siteUrl = process.env.SIT
   const landingMain = await readFile(landingFile, 'utf8');
   const projectJs = await optional(path.join(dir, 'project.js'));
   const ogFile = path.join(dir, 'og.png');
-  if (!existsSync(ogFile)) throw new Error(`og.png: not found in ${dir}. Make it with: npx alo-site og`);
+  assertOgFile(ogFile);
   // Content is read and checked before anything is written.
   const sections = await loadContent({ contentDir: content, base, config, externalRoot: external });
 
@@ -96,13 +59,11 @@ export async function build({ siteDir = process.cwd(), siteUrl = process.env.SIT
   const landingScript = projectJs ? `${alo.trimEnd()}\n\n${projectJs.trim()}\n` : alo;
   const docsJsPath = hashed('docs', 'js', docsJs);
 
-  const stageWord = config.stage === 'stable' ? '' : config.stage;
-  const brandLabel = escapeHtml(`Ālo Labs ${config.name}${stageWord ? ` ${stageWord}` : ''}, home`);
-  const stageBadge = stageWord ? `<span class="badge-alpha">${stageWord[0].toUpperCase()}${stageWord.slice(1)}</span>` : '';
   const shared = {
-    root, version: config.version, name: escapeHtml(config.name), slug: config.slug, tagline: escapeHtml(config.tagline), themeKey: config.themeKey,
+    ...brandValues(config),
+    root, version: config.version, slug: config.slug, tagline: escapeHtml(config.tagline), themeKey: config.themeKey,
     description: escapeHtml(config.description), css: cssPath, themeScript: themeScript.replace(/^\s*\/\/.*\n/gm, '').trim(), repo: config.repo, releases: `${config.repo}/releases`,
-    brandLabel, stageBadge, docsJs: docsJsPath, pageTitle: escapeHtml(`${config.name}: ${config.tagline}`),
+    docsJs: docsJsPath, pageTitle: escapeHtml(`${config.name}: ${config.tagline}`),
     ctaLabel: escapeHtml(config.cta.label),
   };
 
@@ -195,12 +156,11 @@ export async function build({ siteDir = process.cwd(), siteUrl = process.env.SIT
 
   // index.html is only ever served at the root, so relative URLs work on any base.
   const here = { asset: '', home: '', brand: '#top', skip: '#top' };
-  const landingValues = { ...shared, asset: '' };
   const landingHtml = render(landingLayout, {
     ...shared, asset: '', js: sitePath, header: header(here, { current: '', landing: true }), foot: foot(''),
     ctaHref: escapeHtml(href(config.cta.href, here)),
     firstSectionHref: `${sections[0].id}/`, firstSectionLabel: escapeHtml(sections[0].label),
-    main: render(landingMain.trim(), Object.fromEntries(LANDING_KEYS.map((key) => [key, key === 'asset' ? '' : landingValues[key]])), 'landing.html'),
+    main: render(landingMain.trim(), landingValues(config, root), 'landing.html'),
   }, 'layouts/landing.html');
   // 404.html is served at any depth, so it needs the base path spelled out. So do the content pages.
   const notFound = render(notFoundLayout, {
@@ -223,6 +183,7 @@ export async function build({ siteDir = process.cwd(), siteUrl = process.env.SIT
     writeFile(path.join(out, 'index.html'), landingHtml),
     writeFile(path.join(out, '404.html'), notFound),
     ...pages.map(([file, html]) => writeFile(path.join(out, file), html)),
+    ...(config.domain ? [writeFile(path.join(out, 'CNAME'), `${config.domain}\n`)] : []),
     writeFile(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${root}sitemap.xml\n`),
     writeFile(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`),
     cp(path.join(kitAssets, 'favicon.svg'), path.join(out, 'favicon.svg')),
