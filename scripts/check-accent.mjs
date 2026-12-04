@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Checks a project's five accent tokens per theme against the house neutrals.
-//   node scripts/check-accent.mjs                 checks the accent shipped in DESIGN.md / DESIGN.dark.md
-//   node scripts/check-accent.mjs accent.json     checks {"light":{...},"dark":{...}} (or "-" for stdin)
+// Checks the house accent, its five tokens per theme, against the house neutrals. The accent is shared by every Ālo Labs project.
+//   node scripts/check-accent.mjs                 checks the house accent shipped in DESIGN.md / DESIGN.dark.md
+//   node scripts/check-accent.mjs accent.json     checks a proposed set in that shape: {"light":{...},"dark":{...}} (or "-" for stdin)
 // Each theme needs "accent-fill", "on-accent", "on-accent-large", "accent" and "accent-soft" (hex or rgba()).
 // Rules (WCAG AA): on-accent on accent-fill at 4.5:1; on-accent-large on accent-fill at 3:1, the large-text
 // minimum, for the headline highlight only; accent on background, background-alt and surface at 4.5:1;

@@ -1,8 +1,8 @@
 /* ===== Ālo Labs house components ("Quiet dark") =====
    Load order: alo-fonts.css, alo-tokens.css, then this file.
    Every colour and the one easing curve here is a var(--…) from css/alo-tokens.css; this file
-   holds no colour literal of its own, so a project restyles it by changing the five accent tokens
-   only. Sizes use the type, spacing and radius tokens where one exists; other sizes are literal
+   holds no colour literal of its own. The house accent is five of those tokens, shared by every Ālo Labs project
+   and unchanged by any of them. Sizes use the type, spacing and radius tokens where one exists; other sizes are literal
    where the type scale has no token (control heights, small type, paddings), as on Optimax.
    Ported from the Optimax site stylesheet (the first Ālo Labs site), house sections only.
 

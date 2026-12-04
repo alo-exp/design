@@ -34,7 +34,7 @@ describe('generated files', () => {
     assert.doesNotMatch(css, /@import|url\(/, 'no requests to other hosts');
   });
 
-  test('css/alo-tokens.css carries the five reference accent tokens in each theme', () => {
+  test('css/alo-tokens.css carries the five house accent tokens in each theme', () => {
     const css = read('css/alo-tokens.css');
     const block = (re) => Object.fromEntries([...css.match(re)[1].matchAll(/(--[\w-]+):([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
     const accent = (b) => Object.fromEntries(Object.entries(b).filter(([k]) => /^--(accent|on-accent)/.test(k)));

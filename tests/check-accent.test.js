@@ -10,7 +10,7 @@ import * as checkAccent from '../scripts/check-accent.mjs';
 const SCRIPT = path.join(ROOT, 'scripts', 'check-accent.mjs');
 const run = (args = []) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8' });
 
-// The reference accent (hot pink #F72585) as the checker reads it from a JSON file: five tokens per theme.
+// The house accent (hot pink #F72585) as the checker reads it from a JSON file: five tokens per theme.
 const REFERENCE = {
   light: { 'accent-fill': '#F72585', 'on-accent': '#1A0610', 'on-accent-large': '#1A0610', accent: '#BC0261', 'accent-soft': 'rgba(247,37,133,.11)' },
   dark: { 'accent-fill': '#F72585', 'on-accent': '#1A0610', 'on-accent-large': '#FFFFFF', accent: '#FF689E', 'accent-soft': 'rgba(247,37,133,.13)' },
