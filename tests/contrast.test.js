@@ -8,12 +8,17 @@ const SURFACES = ['background', 'background-alt', 'surface', 'surface-alt'];
 for (const [theme, file] of Object.entries(FILES)) {
   describe(`${theme} theme contrast (WCAG AA, 4.5:1)`, () => {
     const c = () => frontMatter(file).colors;
-    const min = (a, b, what) => {
+    const min = (a, b, what, need = 4.5) => {
       const got = ratio(a, b);
-      assert.ok(got >= 4.5, `${what}: ${a} on ${b} is ${got.toFixed(2)}:1`);
+      assert.ok(got >= need, `${what}: ${a} on ${b} is ${got.toFixed(2)}:1, needs ${need}:1`);
     };
 
     test('on-accent on accent-fill', () => min(c()['on-accent'], c()['accent-fill'], 'on-accent on accent-fill'));
+
+    test('on-accent-large on accent-fill reaches 3:1, the WCAG large-text minimum (the headline highlight only)', () => {
+      assert.ok(c()['on-accent-large'], 'on-accent-large is missing');
+      min(c()['on-accent-large'], c()['accent-fill'], 'on-accent-large on accent-fill', 3);
+    });
 
     test('accent as text on background, background-alt and surface', () => {
       for (const s of ['background', 'background-alt', 'surface']) min(c().accent, c()[s], `accent on ${s}`);

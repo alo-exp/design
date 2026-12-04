@@ -9,7 +9,7 @@ const keyPaths = (obj, prefix = '') => Object.entries(obj ?? {}).flatMap(([k, v]
   v && typeof v === 'object' && !Array.isArray(v) ? keyPaths(v, `${prefix}${k}.`) : [`${prefix}${k}`]).sort();
 
 const COLOR_KEYS = ['primary', 'on-primary', 'background', 'background-alt', 'surface', 'surface-alt', 'text', 'text-muted',
-  'border', 'border-faint', 'accent-fill', 'on-accent', 'accent', 'accent-soft'];
+  'border', 'border-faint', 'accent-fill', 'on-accent', 'on-accent-large', 'accent', 'accent-soft'];
 const HEX = /^#[0-9a-f]{6}$/i;
 
 describe('theme files', () => {
@@ -23,7 +23,8 @@ describe('theme files', () => {
     assert.deepEqual(lrest, drest, 'everything outside `colors` must be identical');
     assert.deepEqual(Object.keys(lc).sort(), Object.keys(dc).sort());
     const same = Object.keys(lc).filter((k) => lc[k] === dc[k]);
-    assert.deepEqual(same, [], `dark must restate these colours: ${same.join(', ')}`);
+    assert.deepEqual(same, ['accent-fill', 'on-accent'],
+      'only the reference accent fill and its near-black ink are shared by both themes; every other colour is restated');
   });
 
   test('colour tokens are exactly the shipped set, all opaque 6-digit hex', () => {
@@ -55,6 +56,25 @@ describe('theme files', () => {
       const heads = [...read(file.split('/').pop()).matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
       assert.deepEqual(heads, order, file);
     }
+  });
+});
+
+describe('reference accent: hot pink #F72585 in five tokens per theme', () => {
+  // accent-soft is the opaque composite of its rgba over the page background.
+  const WANT = {
+    light: { 'accent-fill': '#f72585', 'on-accent': '#1a0610', 'on-accent-large': '#1a0610', accent: '#bc0261', 'accent-soft': '#f6dee5' },
+    dark: { 'accent-fill': '#f72585', 'on-accent': '#1a0610', 'on-accent-large': '#ffffff', accent: '#ff689e', 'accent-soft': '#2a0f1d' },
+  };
+  for (const [theme, fm] of [['light', light], ['dark', dark]]) {
+    test(`${theme}: the accent colours are the reference values`, () => {
+      const colors = fm().colors;
+      for (const [name, value] of Object.entries(WANT[theme])) assert.equal(colors[name].toLowerCase(), value, `${theme} ${name}`);
+    });
+  }
+  test('the translucent accent tint is the reference rgba in each theme', () => {
+    const e = JSON.parse(read('tokens', 'extensions.json'));
+    assert.equal(e.rgba.light['accent-soft'], 'rgba(247,37,133,.11)');
+    assert.equal(e.rgba.dark['accent-soft'], 'rgba(247,37,133,.13)');
   });
 });
 

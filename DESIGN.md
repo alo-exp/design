@@ -13,10 +13,11 @@ colors:
   text-muted: "#585c64"
   border: "#d4d4d1"
   border-faint: "#e4e3e0"
-  accent-fill: "#D2400C"
-  on-accent: "#FFFFFF"
-  accent: "#AE3306"
-  accent-soft: "#f2e1d8"
+  accent-fill: "#F72585"
+  on-accent: "#1A0610"
+  on-accent-large: "#1A0610"
+  accent: "#BC0261"
+  accent-soft: "#f6dee5"
 typography:
   display:
     fontFamily: Hanken Grotesk
@@ -115,7 +116,7 @@ components:
     typography: "{typography.label}"
   highlight:
     backgroundColor: "{colors.accent-fill}"
-    textColor: "{colors.on-accent}"
+    textColor: "{colors.on-accent-large}"
     typography: "{typography.display}"
   badge-alpha:
     backgroundColor: "{colors.accent-soft}"
@@ -141,7 +142,7 @@ This file is the canonical **light** theme of the Ālo Labs design system, the d
 
 The house style is called **Quiet dark**. It is a calm, text-first system for developer and agent tooling: generous space, hairline rules instead of heavy boxes, one confident accent and nothing that moves without a reason. The look should read as printed paper in daylight and as a quiet terminal at night, never as a dashboard full of badges.
 
-Everything is shared by every Ālo Labs project except one thing: the accent. A project changes the four accent tokens (`accent-fill`, `on-accent`, `accent`, `accent-soft`) and its own name and diagram, and leaves the rest alone. The Optimax vermilion is the reference accent and the values below are its values.
+Everything is shared by every Ālo Labs project except one thing: the accent. A project changes the five accent tokens (`accent-fill`, `on-accent`, `on-accent-large`, `accent`, `accent-soft`) and its own name and diagram, and leaves the rest alone. The hot pink `#F72585` is the reference accent and the values below are its values.
 
 Principles:
 
@@ -169,14 +170,15 @@ The palette is warm neutrals plus one accent. Neutrals change per theme; the acc
 - **Text muted** (`text-muted`, #585c64): secondary text and labels; keeps 4.5:1 on every surface.
 - **Border** (`border`, #d4d4d1): hairlines on cards and frames (composited; true value `rgba(22,23,26,.15)`).
 - **Border faint** (`border-faint`, #e4e3e0): faint dividers and list rows (composited; true value `rgba(22,23,26,.08)`).
-- **Accent fill** (`accent-fill`, #D2400C): solid accent surfaces: the headline highlight, the current step, dots.
-- **On accent** (`on-accent`, #FFFFFF): text and icons on `accent-fill`.
-- **Accent** (`accent`, #AE3306): accent used as text or as a hairline on a neutral.
-- **Accent soft** (`accent-soft`, #f2e1d8): tinted panel behind accented content (composited; true value `rgba(210,64,12,.11)`).
+- **Accent fill** (`accent-fill`, #F72585): solid accent surfaces: the headline highlight, the current step, dots.
+- **On accent** (`on-accent`, #1A0610): text and icons on `accent-fill`.
+- **On accent large** (`on-accent-large`, #1A0610): the text of the headline highlight on `accent-fill`, near-black in light, white in dark.
+- **Accent** (`accent`, #BC0261): accent used as text or as a hairline on a neutral.
+- **Accent soft** (`accent-soft`, #f6dee5): tinted panel behind accented content (composited; true value `rgba(247,37,133,.11)`).
 
 Two details are easy to miss:
 
-- **The accent is split in two on purpose.** `accent-fill` is a solid surface and carries `on-accent` text; `accent` is the accent used as text or a hairline on the neutrals. They are different colours because one value cannot reach contrast in both jobs. `on-accent` on `accent-fill` must reach 4.5:1, and `accent` must reach 4.5:1 on `background`, `background-alt` and `surface`. `scripts/check-accent.mjs` enforces this.
+- **The accent is split in two on purpose.** `accent-fill` is a solid surface and carries `on-accent` text; `accent` is the accent used as text or a hairline on the neutrals. They are different colours because one value cannot reach contrast in both jobs. `on-accent` on `accent-fill` must reach 4.5:1, and `accent` must reach 4.5:1 on `background`, `background-alt` and `surface`. `scripts/check-accent.mjs` enforces this. The headline highlight is the one exception: it carries `on-accent-large` instead, because it is large display text, so `on-accent-large` on `accent-fill` need only reach 3:1. It is near-black in light, white in dark.
 - **Hairlines and tints are stored opaque.** `border`, `border-faint` and `accent-soft` are the translucent house values composited over `background`, because the DESIGN.md linter cannot composite alpha. The true `rgba()` values, which the CSS uses, live in `tokens/extensions.json`.
 
 ## Typography
@@ -247,7 +249,7 @@ The components in the front matter map to the house classes in the Optimax style
 - **code-inline**: `surface-alt` with a `border-faint` hairline, 4px corners, Geist Mono.
 - **button-primary**: the one solid button, `primary` fill with `on-primary` text, 48px high, 6px corners. On hover it lifts 1px; it does not change colour. **button-ghost** is its pair: transparent, with a `border` hairline that darkens to `text` on hover. A page has one primary button per view.
 - **label**: 13px, weight 500, `text-muted`.
-- **highlight**: the `.hl` word in a headline, `accent-fill` behind `on-accent` text. One per headline.
+- **highlight**: the `.hl` word in a headline, `accent-fill` behind `on-accent-large` text (near-black in light, white in dark). One per headline.
 - **badge-alpha**: the release stage after the wordmark, 11px, weight 600, capitals, `accent` on `accent-soft`, 4px corners. Remove it when the stage ends.
 - **link-accent**: an inline link in `accent`; ordinary links inherit the text colour and underline on an animated rule.
 - **divider** and **divider-faint**: 1px rules in `border` and `border-faint`.
@@ -256,10 +258,10 @@ The components in the front matter map to the house classes in the Optimax style
 
 - Do use `text-muted` for secondary text. Don't dim text with `opacity`.
 - Do keep the light theme as the default and switch dark only with `data-theme="dark"`. Don't read `prefers-color-scheme` in page CSS or scripts. Nothing in the page CSS or scripts reads `prefers-color-scheme`; the favicon is the one exception.
-- Do change only the four accent tokens for a new project. Don't add a second accent, and don't hard-code an accent colour outside the accent block.
+- Do change only the five accent tokens for a new project. Don't add a second accent, and don't hard-code an accent colour outside the accent block.
 - Do highlight one word per headline. Don't highlight more, and don't highlight body text.
 - Do set headings at weight 500. Don't use bold headings.
-- Do verify 4.5:1 for `on-accent` on `accent-fill` and for `accent` on `background`, `background-alt` and `surface` before shipping an accent.
+- Do verify 4.5:1 for `on-accent` on `accent-fill` and for `accent` on `background`, `background-alt` and `surface`, and 3:1 for `on-accent-large` on `accent-fill` (large text only), before shipping an accent.
 - Do self-host the two fonts. Don't request fonts, scripts, images or analytics from another host.
 - Do give every main control (`.btn--sm`, `.copy`, the `.seg` buttons, the docs search field, the `.doc-nav` links) at least 44px, and every inline text link (`.doc-crumb`, `.doc-toc`, `.ver`, `.pill`) at least 24px, per WCAG 2.2 AA 2.5.8. Keep a visible focus ring. Don't remove the focus outline.
 - Do honour `prefers-reduced-motion`. Don't animate on a loop.

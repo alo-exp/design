@@ -58,7 +58,7 @@ describe('previews/', () => {
 
   test('colors.html names every DESIGN.md colour and its token', () => {
     const src = text('previews', 'colors.html');
-    for (const token of ['--bg', '--bg-2', '--surface', '--surface-2', '--ink', '--muted', '--line', '--line-2', '--btn-bg', '--btn-ink', '--accent-fill', '--on-accent', '--accent', '--accent-soft']) {
+    for (const token of ['--bg', '--bg-2', '--surface', '--surface-2', '--ink', '--muted', '--line', '--line-2', '--btn-bg', '--btn-ink', '--accent-fill', '--on-accent', '--on-accent-large', '--accent', '--accent-soft']) {
       assert.ok(src.includes(token), `colors.html lacks ${token}`);
     }
   });
@@ -70,7 +70,8 @@ describe('previews/', () => {
     want.dark = { ...want.light, ...block(/:root\[data-theme="dark"\]\{([^}]*)\}/) };
     const src = text('previews', 'colors.html');
     const shown = [...src.matchAll(/data-token="(--[\w-]+)" data-(light|dark)="([^"]+)"/g)];
-    assert.equal(shown.length, 28, '14 colours in each theme');
+    assert.equal(shown.filter(([, , theme]) => theme === 'light').length, 15, '15 colours in the light theme');
+    assert.equal(shown.filter(([, , theme]) => theme === 'dark').length, 15, '15 colours in the dark theme');
     for (const [, token, theme, value] of shown) assert.equal(value, want[theme][token], `${theme} ${token}`);
   });
 

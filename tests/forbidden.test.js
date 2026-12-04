@@ -18,6 +18,22 @@ test('forbidden spellings are absent from the whole repo (excluding node_modules
   assert.deepEqual(hits, []);
 });
 
+// The retired Optimax accent and the stale token count. Assembled from pieces, as above.
+const RETIRED = [
+  ['d2', '400c'], ['ae', '3306'], ['ff', '6b35'], ['ff', '8a5c'], ['1607', '03'],
+  ['rgba(210,', '64,12'], ['rgba(255,', '107,53'], ['vermi', 'lion'], ['fo', 'ur accent', ' tokens'],
+].map((p) => p.join(''));
+
+test('no retired accent value, no retired accent word, and no stale token count is left in the repo (case-insensitive, file names too)', () => {
+  const hits = [];
+  for (const file of walk(ROOT)) {
+    const rel = path.relative(ROOT, file);
+    const haystacks = [rel, readFileSync(file, 'utf8')];
+    for (const word of RETIRED) if (haystacks.some((h) => h.toLowerCase().includes(word))) hits.push(`${rel}: "${word}"`);
+  }
+  assert.deepEqual(hits, []);
+});
+
 test('the prose spells it exokernel, without a hyphen', () => {
   assert.match(read('DESIGN.md'), /\bexokernel\b/);
 });

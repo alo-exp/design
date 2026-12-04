@@ -110,7 +110,7 @@ describe(SKILL, () => {
       'css/alo-fonts.css', 'css/alo-tokens.css', 'css/alo.css', 'assets/fonts/', 'assets/theme-init.js', 'assets/alo.js',
       'assets/favicon.svg', 'templates/', 'previews/', 'DESIGN.md', 'DESIGN.dark.md', 'scripts/check-accent.mjs',
       '${CLAUDE_PLUGIN_ROOT}', 'data-theme-key', '<project>-theme', 'badge-alpha', 'npm install',
-      '--accent-fill', '--on-accent', '--accent', '--accent-soft', ':root[data-theme="dark"]',
+      '--accent-fill', '--on-accent', '--on-accent-large', '--accent', '--accent-soft', ':root[data-theme="dark"]',
       'npx -p @google/design.md designmd lint DESIGN.md',
       'data-theme="dark"', 'prefers-color-scheme', '.hl', 'weight 500', 'bold', 'opacity', 'self-host', '44px', 'focus',
       'prefers-reduced-motion', '360', '390', '1440', 'sideways', 'bottom', 'Codex', 'exokernel',
@@ -183,6 +183,33 @@ describe('the prose matches the code', () => {
       }
     });
   }
+
+  for (const file of DESIGNS) {
+    test(`${file}: five accent tokens, the 3:1 large-text rule, and the highlight near-black in light, white in dark`, () => {
+      const t = docText(file);
+      assert.doesNotMatch(t, new RegExp(['four', 'accent tokens'].join(' ')));
+      assert.match(t, /five accent tokens/);
+      assert.match(t, /on-accent-large/);
+      assert.match(t, /3:1/);
+      assert.match(t, /near-black in light, white in dark/);
+    });
+  }
+
+  test(`${SKILL}: names the five accent tokens, the on-accent-large token and the 3:1 rule`, () => {
+    const t = docText(SKILL);
+    for (const needle of ['five accent tokens', '--on-accent-large', '3:1', 'ten values (five per theme)']) {
+      assert.ok(t.includes(needle), `SKILL lacks "${needle}"`);
+    }
+  });
+
+  test(`${README}: the example accent JSON is the reference accent, five tokens per theme`, () => {
+    const block = docText(README).match(/```json\n([\s\S]*?)\n```/);
+    assert.ok(block, 'README has no JSON example');
+    assert.deepEqual(JSON.parse(block[1]), {
+      light: { 'accent-fill': '#F72585', 'on-accent': '#1A0610', 'on-accent-large': '#1A0610', accent: '#BC0261', 'accent-soft': 'rgba(247,37,133,.11)' },
+      dark: { 'accent-fill': '#F72585', 'on-accent': '#1A0610', 'on-accent-large': '#FFFFFF', accent: '#FF689E', 'accent-soft': 'rgba(247,37,133,.13)' },
+    });
+  });
 
   test('both DESIGN files carry identical prose apart from the colour list and the opening line', () => {
     const prose = (f) => docText(f).replace(/^---\n[\s\S]*?\n---\n/, '').split('\n')

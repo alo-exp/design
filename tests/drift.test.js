@@ -38,12 +38,21 @@ describe('alo-tokens.css matches the Optimax site', { skip: existsSync(HOUSE_CSS
     for (const v of HOUSE_VARS) assert.ok(v in h.light, `styles.css light block lacks ${v}`);
   });
 
+  // The accent block is each project's own (the Optimax site keeps its own accent), so the shared tokens are
+  // compared and the accent block is checked for presence only.
+  const ACCENT_BLOCK = ['--accent-fill', '--on-accent', '--on-accent-large', '--accent', '--accent-soft'];
+  const shared = (props) => Object.fromEntries(Object.entries(props).filter(([k]) => !ACCENT_BLOCK.includes(k)));
+
   for (const theme of ['light', 'dark']) {
-    test(`${theme}: same properties and same values`, () => {
-      const h = house()[theme];
-      const o = ours()[theme];
+    test(`${theme}: same properties and same values outside the accent block`, () => {
+      const h = shared(house()[theme]);
+      const o = shared(ours()[theme]);
       assert.deepEqual(Object.keys(o).sort(), Object.keys(h).sort(), `${theme} property set differs`);
       for (const k of Object.keys(h)) assert.equal(o[k], h[k], `${theme} ${k}`);
+    });
+
+    test(`${theme}: alo-tokens.css declares the five accent tokens`, () => {
+      for (const k of ACCENT_BLOCK) assert.ok(k in ours()[theme], `${theme} ${k} is missing`);
     });
   }
 
