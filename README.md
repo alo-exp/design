@@ -35,7 +35,7 @@ The reason to use it: the files are the source for everything else. The CSS is g
 
 ### As a Claude Code plugin
 
-`alo-design` is being added to the Ālo Labs marketplace, the `alo-labs/agent-plugins` repository, in the same release as this plugin. Once it is listed, install it by running these in Claude Code:
+`alo-design` is listed in the Ālo Labs marketplace, the `alo-labs/agent-plugins` repository. Install it by running these in Claude Code:
 
 ```
 /plugin marketplace add alo-labs/agent-plugins
