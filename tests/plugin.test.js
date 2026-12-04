@@ -53,3 +53,12 @@ test('the lockfile is committed and node_modules is ignored', () => {
   assert.ok(JSON.parse(read('package-lock.json')).packages['node_modules/@google/design.md']);
   assert.match(read('.gitignore'), /^node_modules\/?$/m);
 });
+
+test('the kit version is the package version: the sample site\'s kit: says so, and so does the scaffold\'s pin', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const fixture = read('tests', 'fixtures', 'kit', 'repo', 'site', 'site.config.yaml');
+  assert.equal(fixture.match(/^kit: (\S+)/m)[1], pkg.version);
+  assert.match(read('kit', 'template', 'package.json'), /"alo-design": "github:alo-exp\/design#v@@kit@@"/);
+  assert.equal(JSON.parse(read('package-lock.json')).version, pkg.version);
+  assert.equal(JSON.parse(read('package-lock.json')).packages[''].version, pkg.version);
+});
