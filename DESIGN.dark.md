@@ -172,7 +172,7 @@ The palette is warm neutrals plus one accent. Neutrals change per theme; the acc
 - **Border faint** (`border-faint`, #1d1e20): faint dividers and list rows (composited; true value `rgba(241,241,238,.08)`).
 - **Accent fill** (`accent-fill`, #F72585): solid accent surfaces: the headline highlight, the current step, dots.
 - **On accent** (`on-accent`, #1A0610): text and icons on `accent-fill`.
-- **On accent large** (`on-accent-large`, #FFFFFF): the text of the headline highlight on `accent-fill`, near-black in light, white in dark.
+- **On accent large** (`on-accent-large`, #FFFFFF): the text of the headline highlight on `accent-fill`, near-black in light, white in dark. The dark lint reports one expected warning here (3.78:1 against the linter's flat 4.5:1, which does not model text size); the 3:1 large-text rule applies to this display text, and `scripts/check-accent.mjs` enforces it.
 - **Accent** (`accent`, #FF689E): accent used as text or as a hairline on a neutral.
 - **Accent soft** (`accent-soft`, #2a0f1d): tinted panel behind accented content (composited; true value `rgba(247,37,133,.13)`).
 

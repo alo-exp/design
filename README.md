@@ -85,7 +85,7 @@ The checker prints `ok` and exits 0 when every pair reaches its ratio: 4.5:1 for
 
 1. Edit the front matter of `DESIGN.md` and `DESIGN.dark.md`, or the extra values in `tokens/extensions.json`.
 2. Run `npm run build`. It runs `scripts/build-tokens.mjs`, which writes `css/alo-tokens.css`, `dist/tokens.dtcg.json` and `dist/theme.tailwind.css`. Do not edit those three files by hand.
-3. Run `npm test`. It runs the Node tests in `tests/`. Among other things they check that the generated files match a fresh build, that both DESIGN files lint with no errors and no warnings, that every text and accent pair reaches its ratio (4.5:1, or 3:1 for the large-text highlight), and that the house components use only tokens.
+3. Run `npm test`. It runs the Node tests in `tests/`. Among other things they check that the generated files match a fresh build, that both DESIGN files lint with no errors (the dark file's one expected large-text warning on the highlight is allowed, and no other warning), that every text and accent pair reaches its ratio (4.5:1, or 3:1 for the large-text highlight), and that the house components use only tokens.
 4. Run `npm run test:browser` for the browser tests in `e2e/`. They open every preview and template in both themes at 360, 768 and 1440 px, and fail on sideways scrolling, console errors or any request to another host. The first time, run `npx playwright install chromium`.
 
 ## Fonts and licences
@@ -102,7 +102,7 @@ Requires Node.js 22 or later. Run `npm install` once before the build, the tests
 
 To look at the previews and templates in a browser, run `node e2e/server.mjs` and open `http://127.0.0.1:4319/previews/index.html`. The server takes a port as its argument; 4319 is the default.
 
-`tests/drift.test.js` compares the shared tokens in `css/alo-tokens.css` with the Optimax site's stylesheet when that checkout is present. It leaves out the accent block, which each project sets for itself. Otherwise it skips the check.
+`tests/drift.test.js` compares `css/alo-tokens.css` with the Optimax site's stylesheet when that checkout is present. Otherwise it skips the check.
 
 ## Checks for a project
 
