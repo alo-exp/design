@@ -156,6 +156,50 @@ describe('project.css', () => {
   });
 });
 
+describe('the agent brief: AGENTS.md is managed; CLAUDE.md is the team\'s, and must import it', () => {
+  test('an edited AGENTS.md fails, and the advice names CLAUDE.md, not site.config.yaml', async () => {
+    const { root, dir } = await make();
+    edit(path.join(root, 'AGENTS.md'), (t) => `${t}\nAn extra line.\n`);
+    const [problem] = only(await checkSite(dir), /AGENTS\.md differs from the kit's rendering/);
+    assert.match(problem, /keep your own notes for coding agents in CLAUDE\.md/);
+    assert.doesNotMatch(problem, /site\.config\.yaml/);
+    assert.match(problem, /alo-site upgrade /);
+  });
+
+  test('a deleted AGENTS.md fails', async () => {
+    const { root, dir } = await make();
+    rmSync(path.join(root, 'AGENTS.md'));
+    only(await checkSite(dir), /AGENTS\.md is missing/);
+  });
+
+  test('CLAUDE.md may hold the team\'s own notes, as long as it imports the brief', async () => {
+    const { root, dir } = await make();
+    writeFileSync(path.join(root, 'CLAUDE.md'), '@AGENTS.md\n\n## Notes\nUse pnpm for the docs site.\n');
+    assert.deepEqual(await checkSite(dir), []);
+  });
+
+  test('a CLAUDE.md without the import fails, because Claude Code would not read the brief', async () => {
+    const { root, dir } = await make();
+    writeFileSync(path.join(root, 'CLAUDE.md'), '# Notes\nUse pnpm.\n');
+    only(await checkSite(dir), /CLAUDE\.md does not import AGENTS\.md/);
+  });
+
+  test('a missing CLAUDE.md fails and says to run upgrade', async () => {
+    const { root, dir } = await make();
+    rmSync(path.join(root, 'CLAUDE.md'));
+    const [problem] = only(await checkSite(dir), /CLAUDE\.md is missing/);
+    assert.match(problem, /alo-site upgrade /);
+  });
+
+  test('the same checks hold when the site is the repository root', async () => {
+    const root = await tempDir('doctor-root');
+    await scaffold({ dir: root, name: 'Sample', repo: REPO });
+    assert.deepEqual(await checkSite(root), []);
+    edit(path.join(root, 'AGENTS.md'), (t) => `${t}\nAn extra line.\n`);
+    only(await checkSite(root), /^AGENTS\.md differs/);
+  });
+});
+
 describe('versions', () => {
   test('kit: in the configuration that differs from the installed kit fails and says which two versions', async () => {
     const { dir } = await make();

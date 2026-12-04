@@ -43,6 +43,36 @@ export function composite(rgba, over) {
   return '#' + [r, g, b].map((c, i) => hex2(c * a + under[i] * (1 - a))).join('');
 }
 
+// The path checks the docs and the agent brief share. A token counts as a path when it has a slash or ends in a known file
+// extension; quotes, trailing punctuation, a leading ${CLAUDE_PLUGIN_ROOT}/ and a leading <project>/ are removed first.
+export const DOC_EXT = /\.(md|css|js|mjs|svg|html|json)$/;
+const SLUG = /^[\w.-]+\/[\w.-]+$/; // owner/repo as GitHub names it, for example the marketplace in an install command
+
+// A path a doc names exists in the repository, or is a file of the site the kit creates: kit/template/, or the files
+// written at the repository root, kit/template/root/ (AGENTS.md, CLAUDE.md). The docs name a new site's own files,
+// such as site.config.yaml and landing.html, without a prefix. project.js is the one optional site file the template
+// does not ship.
+export const siteFileExists = (p) => existsSync(path.join(ROOT, p)) || existsSync(path.join(ROOT, 'kit', 'template', p))
+  || existsSync(path.join(ROOT, 'kit', 'template', 'root', p)) || p === 'project.js';
+
+// Repo paths named in backticks and in fenced code blocks, as tokens. Each span is split on spaces. A token counts as a
+// path when it has a slash or ends in a known file extension. Quotes, trailing punctuation, a leading ${CLAUDE_PLUGIN_ROOT}/
+// and a leading <project>/ are removed first. Tokens that still hold a placeholder, a glob, a URL, a flag, an absolute
+// path, an npm scope (@scope/name) or a GitHub owner/repo slug that is not a repo path are skipped.
+export function pathsIn(text, exists = siteFileExists) {
+  const spans = [...text.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]);
+  const fenced = [...text.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)].map((m) => m[1]);
+  const tokens = [...spans, ...fenced].flatMap((s) => s.split(/\s+/));
+  return tokens
+    .map((t) => t.replace(/^["']+|["']+$/g, '').replace(/[.,;:)]+$/, ''))
+    .map((t) => t.replace(/^\$\{CLAUDE_PLUGIN_ROOT\}\//, '').replace(/^<project>\//, ''))
+    .filter((t) => t && !t.startsWith('-') && !t.startsWith('/') && !t.startsWith('@') && !t.includes('://'))
+    .filter((t) => !/[<>${}*]/.test(t))
+    .filter((t) => !t.startsWith('github:')) // a dependency specifier, not a path
+    .filter((t) => t.includes('/') || DOC_EXT.test(t))
+    .filter((t) => !(SLUG.test(t) && !DOC_EXT.test(t) && !exists(t)));
+}
+
 export function walk(dir, skip = new Set(['node_modules', '.git'])) {
   const out = [];
   for (const name of readdirSync(dir)) {

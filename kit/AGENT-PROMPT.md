@@ -26,11 +26,11 @@ You need Node.js 22 or later. From the root of the project's repository:
 node "${CLAUDE_PLUGIN_ROOT}/kit/bin/alo-site.mjs" create site --name "<Name>" --repo https://github.com/<owner>/<repo>
 ```
 
-Add `--tagline`, `--description` and, for a custom domain, `--domain` when you know them. `create` writes the sample site into `site/` and the Pages workflow to `.github/workflows/pages.yml`. It refuses a non-empty folder or an existing workflow; never delete the owner's files to get past that.
+Add `--tagline`, `--description` and, for a custom domain, `--domain` when you know them. `create` writes the sample site into `site/`, the Pages workflow to `.github/workflows/pages.yml`, and two files at the repository root: `AGENTS.md`, this brief for coding agents, which the kit manages, and `CLAUDE.md`, a one-line file that imports `AGENTS.md` for Claude Code. It refuses a non-empty folder, and a workflow, `AGENTS.md` or `CLAUDE.md` that already exists at the root; never delete the owner's files to get past that.
 
-Then, inside `site/`:
+Then, inside the site folder (`site/` by default):
 
-1. `npm install`. The `package.json` pins `alo-design` as `github:alo-exp/design#v0.3.0`; commit the `package-lock.json` it writes, because the workflow runs `npm ci`.
+1. `npm install`. The `package.json` pins `alo-design` as `github:alo-exp/design#v0.3.1`; commit the `package-lock.json` it writes, because the workflow runs `npm ci`.
 2. `npx playwright install chromium`, once, for the browser tests and the social preview.
 
 The rule that keeps every site consistent: **never copy a house file into the site.** The layouts, the header and footer, the house CSS and script, the fonts, the favicon and the search script come from the kit at build time. If the site seems to need a change to one of them, the change belongs in `alo-design`, not in the site: tell the owner.
@@ -71,7 +71,7 @@ The two sections serve two readers, and every page belongs to exactly one of the
 - **Docs** is for contributors and technical readers: how the project is built and why. Typical pages: an overview (`index.md`), architecture, the main concepts, configuration and API reference, decisions and their reasons, how to release.
 - **Help** is for the people who use the project: how to install it, use it day to day and fix what goes wrong. Typical pages: an overview (`index.md`), a quick start, guides for the common tasks, troubleshooting, and questions and answers.
 
-Follow the content contract, which the kit renders into `content/CONTRACT.md` for this site. It is one of three managed files, with `playwright.config.js` and `.github/workflows/pages.yml`: read them, never edit them.
+Follow the content contract, which the kit renders into `content/CONTRACT.md` for this site. It is one of four managed files, with `playwright.config.js`, `.github/workflows/pages.yml` and `AGENTS.md`: read them, never edit them. `CLAUDE.md` is different: the kit writes it once, and it is yours.
 
 The contract in short:
 
@@ -85,19 +85,19 @@ Write for search and for scanning: one question per page, the answer first, shor
 
 ## Check before you call it done
 
-Run these in `site/` and fix every failure at its cause. Never weaken a test, edit a managed file or skip a check to get a pass.
+Run these in the site folder (`site/` by default) and fix every failure at its cause. Never weaken a test, edit a managed file or skip a check to get a pass.
 
 1. `npm run og` draws `og.png` (1200 by 630) from the name, `og.headline` and the hero diagram. Commit it.
 2. `npm test` runs the kit's unit suite and doctor: links, anchors, assets, the sitemap, search indexes, no request to another host, no copied house file, no colour in `project.css`, and the managed files and kit version unchanged.
 3. `npm run build` writes `dist/`. It writes nothing if anything is wrong.
-4. `npm run test:browser` opens every kind of page in Chromium, in light and dark, at 360, 768 and 1440 px: no sideways scroll, no console error, the theme toggle, the install tabs, the page list and search.
+4. `npm run test:browser` opens the landing page, each section's landing page, a page in the first section and the 404 page, in Chromium, in light and dark, at 360, 768 and 1440 px: no sideways scroll, no console error, the theme toggle, the install tabs, the page list and search.
 5. `npm run preview`, then look at the landing page, a Docs page, a Help page and the 404 page yourself in both themes. Read every sentence once more as a visitor would.
 
 `npm run doctor` on its own reports drift from the kit at any time.
 
 ## Ship
 
-1. Commit the site, `package-lock.json`, `og.png` and `.github/workflows/pages.yml`.
+1. Commit the site, `package-lock.json`, `og.png`, `.github/workflows/pages.yml`, `AGENTS.md` and `CLAUDE.md`.
 2. In the repository's Settings > Pages, the source must be "GitHub Actions". If you cannot change it, tell the owner.
 3. Push. Pull requests build and test the site; only the branch deploys it.
 4. With a custom domain, point its DNS at GitHub Pages, add the domain in Settings > Pages and enable HTTPS. The guide's custom domain section has the steps.
@@ -107,7 +107,8 @@ Run these in `site/` and fix every failure at its cause. Never weaken a test, ed
 
 - When the project changes, change the site in the same pull request: a new command, option or behaviour updates the Help and Docs pages that describe it.
 - To move to a newer kit: `npx alo-site upgrade <version>`, then `npm install`, then the same `upgrade` again, then the checks above.
-- After changing `sections` or `externalDocs`, run `npx alo-site upgrade` with the version you are on, so the managed files are rendered again.
+- After changing `sections` or `externalDocs`, run `npx alo-site upgrade <version>` with the version the site is on (its `kit:` value), so the managed files are rendered again.
 - Anything every Ālo Labs site should get (a layout, a component, a check) goes into `alo-design` and reaches each site through an upgrade, never through a copy.
+- `AGENTS.md` is this brief, managed by the kit: `npx alo-site doctor` fails when it is edited, so a change to the brief belongs in `alo-design`. Keep your own notes for coding agents in `CLAUDE.md`, below its `@AGENTS.md` line.
 
 When you report back, list the pages you wrote, the checks you ran with their results, and anything you could not verify or had to leave to the owner.

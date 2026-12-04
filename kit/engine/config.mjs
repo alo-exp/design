@@ -28,7 +28,7 @@ const KEBAB = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const HOST = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
 const COLOUR_WORD = /accent|colou?r|palette|theme|token|brand/i;
 
-const TOP_KEYS = ['kit', 'name', 'slug', 'tagline', 'description', 'stage', 'version', 'repo', 'branch', 'siteDir', 'url', 'domain',
+export const TOP_KEYS = ['kit', 'name', 'slug', 'tagline', 'description', 'stage', 'version', 'repo', 'branch', 'siteDir', 'url', 'domain',
   'nav', 'cta', 'footer', 'sections', 'externalDocs', 'og', 'allowedHosts'];
 const REQUIRED = ['kit', 'name', 'slug', 'tagline', 'description', 'stage', 'version', 'repo'];
 
