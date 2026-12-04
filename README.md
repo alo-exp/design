@@ -2,7 +2,7 @@
 
 The Ālo Labs design system, house style "Quiet dark": warm paper for every visitor by default, a near-black theme on request, one house accent shared by every project, and Hanken Grotesk with Geist Mono for type. The first site built on it is optimax.alolabs.dev.
 
-The system is a DESIGN.md file (tokens and rules), CSS for its components, whole-page templates, component previews and a Claude Code skill. Use it as a Claude Code plugin, in Claude Design, or by copying the files into a project.
+The system is a DESIGN.md file (tokens and rules), CSS for its components, whole-page templates, component previews, a Claude Code skill and a site kit that builds a whole project website from them. Use it as a Claude Code plugin, in Claude Design, or by copying the files into a project.
 
 ## The DESIGN.md standard
 
@@ -24,6 +24,7 @@ The reason to use it: the files are the source for everything else. The CSS is g
 | `css/alo.css` | The house components as classes, built only on the tokens. |
 | `assets/` | `assets/fonts/` (the two variable fonts with their licence texts), `assets/theme-init.js` (applies the theme before first paint), `assets/alo.js` (theme toggle, header menu, docs page list, copy buttons) and `assets/favicon.svg`. |
 | `templates/` | Whole pages: `templates/landing.html`, `templates/doc.html` and `templates/404.html`. Project spots are marked `PROJECT:`. |
+| `kit/` | The site kit: `kit/bin/alo-site.mjs` (the `alo-site` command), the build engine, layouts, search script, shared test suites and `kit/template/`, the sample site that `create` copies. The guide is `kit/README.md`. |
 | `previews/` | One card per component group, each with the theme toggle. `previews/index.html` links them all. |
 | `skills/alo-design/SKILL.md` | The Claude Code skill: how to apply the system to a project. |
 | `scripts/` | `scripts/build-tokens.mjs` (generates the CSS and the dist files), `scripts/check-accent.mjs` (accent contrast) and `scripts/lib.mjs` (shared helpers). |
@@ -52,7 +53,20 @@ Copy the files you need into your project, keeping `css/` and `assets/` side by 
 
 In the Design System in claude.ai, link this repository or upload its files. Every card in `previews/` except `previews/index.html` starts with a `<!-- @dsCard group="…" -->` comment that names its group. The Design System pane reads these markers.
 
-## Quick start for a new project
+## Start a site
+
+For a whole project website (landing page, Docs and Help from Markdown, search, 404 page, social preview and a GitHub Pages deploy), use the site kit. Nothing is copied: the site depends on this repository at a pinned tag, and it owns only its configuration, content and landing page.
+
+```sh
+node "${CLAUDE_PLUGIN_ROOT}/kit/bin/alo-site.mjs" create site --name "Sample" --repo https://github.com/alo-exp/sample
+cd site && npm install
+```
+
+`alo-site create` is the command; from a checkout of this repository, run `node kit/bin/alo-site.mjs create ...` instead. Then edit `site.config.yaml`, `landing.html` and `content/`, draw the social preview with `npx alo-site og` inside the site folder, and run its `npm test`, `npm run build` and `npm run test:browser`. The site's `package.json` pins `alo-design` as `github:alo-exp/design#v0.3.0`, so that tag has to exist.
+
+To move a site to a newer kit run `npx alo-site upgrade <version>`, then `npm install`, then the same command again. `npx alo-site doctor` (also part of the site's `npm test`) fails when a managed file differs from the kit's, the site holds a copy of a house file, `project.css` has a colour or redefines a house token, or the kit version differs. The guide, `kit/README.md`, has the configuration reference, the content contract, deploying on GitHub Pages and a custom domain.
+
+## Quick start for a single page
 
 1. Read `DESIGN.md` and `DESIGN.dark.md`, then open `previews/index.html` in a browser (see Development for the local server).
 2. Copy `css/alo-fonts.css`, `css/alo-tokens.css`, `css/alo.css`, `assets/fonts/`, `assets/theme-init.js`, `assets/alo.js`, `assets/favicon.svg` and one template from `templates/` into the project. Keep `css/` and `assets/` side by side.
