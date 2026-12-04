@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-  "$description": "Ālo Labs design system, house style \"Quiet dark\": warm paper by default, a near-black theme on request, one accent per project, Hanken Grotesk and Geist Mono.",
+  "$description": "Ālo Labs design system, house style \"Quiet dark\": warm paper by default, a near-black theme on request, one house accent, Hanken Grotesk and Geist Mono.",
   "color": {
     "$type": "color",
     "primary": {

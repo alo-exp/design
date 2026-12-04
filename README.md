@@ -1,6 +1,6 @@
 # Ālo Labs design system
 
-The Ālo Labs design system, house style "Quiet dark": warm paper for every visitor by default, a near-black theme on request, one accent per project, and Hanken Grotesk with Geist Mono for type. The first site built on it is optimax.alolabs.dev.
+The Ālo Labs design system, house style "Quiet dark": warm paper for every visitor by default, a near-black theme on request, one house accent shared by every project, and Hanken Grotesk with Geist Mono for type. The first site built on it is optimax.alolabs.dev.
 
 The system is a DESIGN.md file (tokens and rules), CSS for its components, whole-page templates, component previews and a Claude Code skill. Use it as a Claude Code plugin, in Claude Design, or by copying the files into a project.
 
@@ -56,17 +56,16 @@ In the Design System in claude.ai, link this repository or upload its files. Eve
 
 1. Read `DESIGN.md` and `DESIGN.dark.md`, then open `previews/index.html` in a browser (see Development for the local server).
 2. Copy `css/alo-fonts.css`, `css/alo-tokens.css`, `css/alo.css`, `assets/fonts/`, `assets/theme-init.js`, `assets/alo.js`, `assets/favicon.svg` and one template from `templates/` into the project. Keep `css/` and `assets/` side by side.
-3. Set `<html data-theme-key="<project>-theme">`, the product name and the `PROJECT:` spots. Keep the ALPHA badge (`.badge-alpha`) while the project is in alpha.
-4. Set the project's accent (see below).
-5. Check it: lint the project's DESIGN.md if it has one, run the accent checker, and look at the pages at 390 and 1440 px in both themes.
+3. Set `<html data-theme-key="<project>-theme">`, the product name and the `PROJECT:` spots. Keep the ALPHA badge (`.badge-alpha`) while the project is in alpha. The accent is the house accent, unchanged.
+4. Check it: lint the project's DESIGN.md if it has one, run the house accent checker, and look at the pages at 390 and 1440 px in both themes.
 
 The skill has the full steps and the hard rules. Claude uses it when a request to build or restyle a page in this style matches its description.
 
-## Changing the accent
+## The house accent
 
-A project changes five tokens per theme and nothing else: `--accent-fill`, `--on-accent`, `--on-accent-large`, `--accent` and `--accent-soft`. The skill shows where they go: a project stylesheet loaded after `css/alo.css`, with the light values on `:root` and the dark values on `:root[data-theme="dark"]`, plus the one accent colour in `assets/favicon.svg`.
+The accent is one fixed house token set, shared by every project like the neutrals: `--accent-fill`, `--on-accent`, `--on-accent-large`, `--accent` and `--accent-soft`, each with a light and a dark value. A project uses it unchanged, and the favicon's accent fill is the same house value.
 
-Check the pairs before you ship. The checker reads the five tokens for each theme from a JSON file. This is the shape, with the reference accent values (hot pink `#F72585`):
+The checker verifies the pairs of the house accent before a change to it ships. It reads the five tokens for each theme from a JSON file. This is the shape, with the house accent values (hot pink `#F72585`):
 
 ```json
 {
@@ -79,7 +78,7 @@ Check the pairs before you ship. The checker reads the five tokens for each them
 node scripts/check-accent.mjs /path/to/accent.json
 ```
 
-The checker prints `ok` and exits 0 when every pair reaches its ratio: 4.5:1 for text, and 3:1 for `on-accent-large` on `accent-fill`, which is large display text only. Exit 1 lists the failing pairs, and exit 2 means the file could not be read. The neutrals come from this repository's DESIGN files. Run without a file, the checker tests the shipped reference accent.
+The checker prints `ok` and exits 0 when every pair reaches its ratio: 4.5:1 for text, and 3:1 for `on-accent-large` on `accent-fill`, which is large display text only. Exit 1 lists the failing pairs, and exit 2 means the file could not be read. The neutrals come from this repository's DESIGN files. Run without a file, the checker tests the shipped house accent.
 
 ## Token pipeline
 
@@ -107,4 +106,4 @@ To look at the previews and templates in a browser, run `node e2e/server.mjs` an
 ## Checks for a project
 
 - Lint a project's own DESIGN.md with `npx -p @google/design.md designmd lint DESIGN.md`. It must report no errors and no warnings.
-- Run `node scripts/check-accent.mjs` from the repository root to check the shipped reference accent, or pass it a JSON file to check another accent.
+- Run `node scripts/check-accent.mjs` from the repository root to check the shipped house accent, or pass it a JSON file in the same shape to check a proposed change to it.

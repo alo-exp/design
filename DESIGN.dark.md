@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: "Ālo Labs"
-description: "Ālo Labs design system, house style \"Quiet dark\": warm paper by default, a near-black theme on request, one accent per project, Hanken Grotesk and Geist Mono."
+description: "Ālo Labs design system, house style \"Quiet dark\": warm paper by default, a near-black theme on request, one house accent, Hanken Grotesk and Geist Mono."
 colors:
   primary: "#f1f1ee"
   on-primary: "#0b0c0e"
@@ -142,12 +142,12 @@ This file is the **dark** theme of the Ālo Labs design system, applied only und
 
 The house style is called **Quiet dark**. It is a calm, text-first system for developer and agent tooling: generous space, hairline rules instead of heavy boxes, one confident accent and nothing that moves without a reason. The look should read as printed paper in daylight and as a quiet terminal at night, never as a dashboard full of badges.
 
-Everything is shared by every Ālo Labs project except one thing: the accent. A project changes the five accent tokens (`accent-fill`, `on-accent`, `on-accent-large`, `accent`, `accent-soft`) and its own name and diagram, and leaves the rest alone. The hot pink `#F72585` is the reference accent and the values below are its values.
+Everything is shared by every Ālo Labs project, the accent included. The accent is a fixed house token set: the five accent tokens (`accent-fill`, `on-accent`, `on-accent-large`, `accent` and `accent-soft`) are the house accent, the same in every project, and a project uses them unchanged. A project brings its own name and diagram. The hot pink `#F72585` is the house accent, and the values below are its values.
 
 Principles:
 
 - **Light is the default.** Warm paper for every visitor, whatever their system prefers. Dark applies only under `<html data-theme="dark">`, after the visitor picks it. Nothing in the page CSS or scripts reads `prefers-color-scheme`; the favicon is the one exception. It sits on the browser's tab strip, not on the page, so it follows the system's light or dark setting. `color-scheme` is set per theme so scrollbars and form controls match.
-- **One accent only.** One hue, used for the highlighted headline word, the current item in a list, hairline rules and small status marks. A second accent is a defect.
+- **One accent only.** The house accent is one hue, the same in every project, used for the highlighted headline word, the current item in a list, hairline rules and small status marks. A second accent is a defect.
 - **One highlighted word per headline.** The `highlight` component marks a single word of a page headline. More than one and nothing stands out.
 - **Headings are weight 500, never bold.** Hierarchy comes from size and spacing.
 - **Never dim text with opacity.** Secondary text uses `text-muted`, which keeps 4.5:1 on every surface. Opacity on text breaks contrast.
@@ -158,7 +158,7 @@ In a layered stack diagram, the agent host layer (for example Claude Code and Co
 
 ## Colors
 
-The palette is warm neutrals plus one accent. Neutrals change per theme; the accent block is the only part a project overrides. Light values are in `DESIGN.md`, dark values in `DESIGN.dark.md`; both files use the same token names.
+The palette is warm neutrals plus one house accent. Neutrals change per theme. The accent is a fixed house token set, shared by every project like the neutrals, with its own light and dark values. Light values are in `DESIGN.md`, dark values in `DESIGN.dark.md`; both files use the same token names.
 
 - **Primary** (`primary`, #f1f1ee): the ink of the primary button's fill.
 - **On primary** (`on-primary`, #0b0c0e): text and icons on the primary button.
@@ -258,10 +258,10 @@ The components in the front matter map to the house classes in the Optimax style
 
 - Do use `text-muted` for secondary text. Don't dim text with `opacity`.
 - Do keep the light theme as the default and switch dark only with `data-theme="dark"`. Don't read `prefers-color-scheme` in page CSS or scripts. Nothing in the page CSS or scripts reads `prefers-color-scheme`; the favicon is the one exception.
-- Do change only the five accent tokens for a new project. Don't add a second accent, and don't hard-code an accent colour outside the accent block.
+- Do use the five house accent tokens as they are, in every project. Don't change, override or add an accent, and don't hard-code an accent colour outside the accent block.
 - Do highlight one word per headline. Don't highlight more, and don't highlight body text.
 - Do set headings at weight 500. Don't use bold headings.
-- Do verify 4.5:1 for `on-accent` on `accent-fill` and for `accent` on `background`, `background-alt` and `surface`, and 3:1 for `on-accent-large` on `accent-fill` (large text only), before shipping an accent.
+- Do verify 4.5:1 for `on-accent` on `accent-fill` and for `accent` on `background`, `background-alt` and `surface`, and 3:1 for `on-accent-large` on `accent-fill` (large text only), before shipping a change to the house accent.
 - Do self-host the two fonts. Don't request fonts, scripts, images or analytics from another host.
 - Do give every main control (`.btn--sm`, `.copy`, the `.seg` buttons, the docs search field, the `.doc-nav` links) at least 44px, and every inline text link (`.doc-crumb`, `.doc-toc`, `.ver`, `.pill`) at least 24px, per WCAG 2.2 AA 2.5.8. Keep a visible focus ring. Don't remove the focus outline.
 - Do honour `prefers-reduced-motion`. Don't animate on a loop.

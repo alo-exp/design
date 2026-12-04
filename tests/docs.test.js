@@ -104,13 +104,13 @@ describe(SKILL, () => {
     assert.deepEqual(hits, []);
   });
 
-  test('it covers the setup files, the accent override, the checks and the hard rules', () => {
+  test('it covers the setup files, the house accent, the checks and the hard rules', () => {
     const text = docText(SKILL);
     const must = [
       'css/alo-fonts.css', 'css/alo-tokens.css', 'css/alo.css', 'assets/fonts/', 'assets/theme-init.js', 'assets/alo.js',
       'assets/favicon.svg', 'templates/', 'previews/', 'DESIGN.md', 'DESIGN.dark.md', 'scripts/check-accent.mjs',
       '${CLAUDE_PLUGIN_ROOT}', 'data-theme-key', '<project>-theme', 'badge-alpha', 'npm install',
-      '--accent-fill', '--on-accent', '--on-accent-large', '--accent', '--accent-soft', ':root[data-theme="dark"]',
+      '--accent-fill', '--on-accent', '--on-accent-large', '--accent', '--accent-soft', 'house accent',
       'npx -p @google/design.md designmd lint DESIGN.md',
       'data-theme="dark"', 'prefers-color-scheme', '.hl', 'weight 500', 'bold', 'opacity', 'self-host', '44px', 'focus',
       'prefers-reduced-motion', '360', '390', '1440', 'sideways', 'bottom', 'Codex', 'exokernel',
@@ -197,12 +197,12 @@ describe('the prose matches the code', () => {
 
   test(`${SKILL}: names the five accent tokens, the on-accent-large token and the 3:1 rule`, () => {
     const t = docText(SKILL);
-    for (const needle of ['five accent tokens', '--on-accent-large', '3:1', 'ten values (five per theme)']) {
+    for (const needle of ['five accent tokens', '--on-accent-large', '3:1', 'house accent']) {
       assert.ok(t.includes(needle), `SKILL lacks "${needle}"`);
     }
   });
 
-  test(`${README}: the example accent JSON is the reference accent, five tokens per theme`, () => {
+  test(`${README}: the example accent JSON is the house accent, five tokens per theme`, () => {
     const block = docText(README).match(/```json\n([\s\S]*?)\n```/);
     assert.ok(block, 'README has no JSON example');
     assert.deepEqual(JSON.parse(block[1]), {

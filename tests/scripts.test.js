@@ -53,11 +53,12 @@ describe('generic scripts and favicon', () => {
     });
   }
 
-  test('favicon.svg has one accent hex, documented as the value a project changes', () => {
+  test('favicon.svg has one accent hex, documented as the house accent shared by every project', () => {
     const svg = read('assets', 'favicon.svg');
     const NEUTRALS = new Set(['#16171a', '#f1f1ee']);
     const accents = [...new Set([...svg.matchAll(/#[0-9a-fA-F]{6}\b/g)].map((m) => m[0].toLowerCase()))].filter((h) => !NEUTRALS.has(h));
-    assert.deepEqual(accents, ['#f72585'], 'the only non-neutral colour is the reference accent-fill, hot pink #F72585');
-    assert.match(svg, /<!--[\s\S]*PROJECT:[\s\S]*-->/);
+    assert.deepEqual(accents, ['#f72585'], 'the only non-neutral colour is the house accent fill, hot pink #F72585');
+    assert.doesNotMatch(svg, /PROJECT:/, 'the favicon names no per-project value');
+    assert.match(svg, /<!--[\s\S]*house accent[\s\S]*every[\s\S]*-->/i, 'the comment says the house accent is the same in every project');
   });
 });

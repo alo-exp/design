@@ -24,7 +24,7 @@ describe('theme files', () => {
     assert.deepEqual(Object.keys(lc).sort(), Object.keys(dc).sort());
     const same = Object.keys(lc).filter((k) => lc[k] === dc[k]);
     assert.deepEqual(same, ['accent-fill', 'on-accent'],
-      'only the reference accent fill and its near-black ink are shared by both themes; every other colour is restated');
+      'only the house accent fill and its near-black ink are shared by both themes; every other colour is restated');
   });
 
   test('colour tokens are exactly the shipped set, all opaque 6-digit hex', () => {
@@ -59,14 +59,14 @@ describe('theme files', () => {
   });
 });
 
-describe('reference accent: hot pink #F72585 in five tokens per theme', () => {
+describe('house accent: hot pink #F72585 in five tokens per theme', () => {
   // accent-soft is the opaque composite of its rgba over the page background.
   const WANT = {
     light: { 'accent-fill': '#f72585', 'on-accent': '#1a0610', 'on-accent-large': '#1a0610', accent: '#bc0261', 'accent-soft': '#f6dee5' },
     dark: { 'accent-fill': '#f72585', 'on-accent': '#1a0610', 'on-accent-large': '#ffffff', accent: '#ff689e', 'accent-soft': '#2a0f1d' },
   };
   for (const [theme, fm] of [['light', light], ['dark', dark]]) {
-    test(`${theme}: the accent colours are the reference values`, () => {
+    test(`${theme}: the accent colours are the house accent values`, () => {
       const colors = fm().colors;
       for (const [name, value] of Object.entries(WANT[theme])) assert.equal(colors[name].toLowerCase(), value, `${theme} ${name}`);
     });

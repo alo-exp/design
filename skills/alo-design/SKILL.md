@@ -34,26 +34,13 @@ Copy `templates/doc.html` or `templates/404.html` instead when that is the page 
 4. Keep `<span class="badge-alpha">` after the wordmark while the project is in alpha. Delete it when the stage ends.
 5. Don't edit `css/alo-tokens.css` (generated) or `css/alo.css` (the house components). Put project rules in a project stylesheet loaded after `css/alo.css`.
 
-## 3. Choose the project accent
+## 3. The house accent
 
-Override the five accent tokens and nothing else: `--accent-fill`, `--on-accent`, `--on-accent-large`, `--accent` and `--accent-soft`.
+The accent is one fixed house token set, shared by every project like the neutrals: the five accent tokens `--accent-fill`, `--on-accent`, `--on-accent-large`, `--accent` and `--accent-soft`, each with a light and a dark value. A project uses them as they are. Don't override them in a project stylesheet, don't set another accent colour, and keep `assets/favicon.svg` as it ships.
 
-1. In the project stylesheet, set the five tokens on `:root` to the light values, and the same five on `:root[data-theme="dark"]` to the dark values. That selector outranks `:root`, so the dark values need it.
-2. Change the one accent colour in `assets/favicon.svg` to the light `--accent-fill` value.
-3. Put the ten values (five per theme) in a JSON file shaped like this:
-
-```json
-{"light": {"accent-fill": "...", "on-accent": "...", "on-accent-large": "...", "accent": "...", "accent-soft": "..."}, "dark": {"accent-fill": "...", "on-accent": "...", "on-accent-large": "...", "accent": "...", "accent-soft": "..."}}
-```
-
-Then run the checker on that file:
-
-```sh
-node "${CLAUDE_PLUGIN_ROOT}/scripts/check-accent.mjs" /path/to/accent.json
-```
-
-4. Read the result. `ok` with exit 0 means every pair reaches 4.5:1. Exit 1 lists the failing pairs; change the accent and run it again. Exit 2 means the file could not be read. The checker tests `on-accent` on `accent-fill` at 4.5:1; `on-accent-large` on `accent-fill` at 3:1, the large-text minimum for the headline highlight; `accent` on `background`, `background-alt` and `surface` at 4.5:1; and `accent` on the tint over both page backgrounds at 4.5:1. With no argument it checks the shipped reference accent, not your project's.
-5. Run `npm install` in the plugin root once before the first check. The checker imports the `yaml` package; without it the script stops with "Cannot find package 'yaml'".
+1. Check the house accent before you finish: `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-accent.mjs"`. It must print `ok`.
+2. Read the result. `ok` with exit 0 means every pair reaches its ratio. Exit 1 lists the failing pairs. Exit 2 means the file could not be read. The checker tests `on-accent` on `accent-fill` at 4.5:1; `on-accent-large` on `accent-fill` at 3:1, the large-text minimum for the headline highlight; `accent` on `background`, `background-alt` and `surface` at 4.5:1; and `accent` on the tint over both page backgrounds at 4.5:1.
+3. Run `npm install` in the plugin root once before the first check. The checker imports the `yaml` package; without it the script stops with "Cannot find package 'yaml'".
 
 ## 4. Build pages with the house classes
 
@@ -74,7 +61,7 @@ Target sizes: every main control in the house (`.btn`, `.btn--sm`, `.icon-btn`, 
 ## 5. Hard rules
 
 - Light is the default for every visitor. Dark applies only under `<html data-theme="dark">`, which the theme toggle sets. Nothing in the page CSS or scripts reads `prefers-color-scheme`; the favicon is the one exception. Never add one.
-- One accent. Don't add a second hue, and don't hard-code an accent colour outside the accent block.
+- One house accent. Don't add a second hue, and don't hard-code an accent colour outside the accent block. The accent is the same in every project.
 - One `.hl` word per headline, and none on body text.
 - Headings are weight 500. Never bold them.
 - Never dim text with `opacity`. Use `.muted` for secondary text.
@@ -97,7 +84,8 @@ Target sizes: every main control in the house (`.btn`, `.btn--sm`, `.icon-btn`, 
 
 A project that keeps its own design file copies `DESIGN.md` and `DESIGN.dark.md` from the plugin root into its repository, then changes these in both files:
 
-- `name` and `description` in the front matter, and the Overview sentence that names the reference accent.
-- The five accent colours in the front matter. `accent-soft` is stored opaque, so use the colour the tint makes over `background` (over the dark background in `DESIGN.dark.md`).
+- `name` and `description` in the front matter, so that they name the project.
 
-Leave the neutrals, the type and the spacing as they are, so the project stays on the house system. Then lint `DESIGN.md` with the command in step 6, and run the accent checker on the four tokens per theme. The linter checks contrast only for the pairs its components declare, so the accent checker is the check for every accent pair.
+Keep the five accent colours in the front matter unchanged. They are the house accent, the same in every project. `accent-soft` is stored opaque, as the colour the tint makes over `background` (over the dark background in `DESIGN.dark.md`).
+
+Leave the neutrals, the accent, the type and the spacing as they are, so the project stays on the house system. Then lint `DESIGN.md` with the command in step 6, and run the accent checker from section 3. The linter checks contrast only for the pairs its components declare, so the accent checker is the check for every accent pair.
