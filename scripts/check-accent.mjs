@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+// Checks a project's four accent tokens per theme against the house neutrals.
+//   node scripts/check-accent.mjs                 checks the accent shipped in DESIGN.md / DESIGN.dark.md
+//   node scripts/check-accent.mjs accent.json     checks {"light":{...},"dark":{...}} (or "-" for stdin)
+// Each theme needs "accent-fill", "on-accent", "accent" and "accent-soft" (hex or rgba()).
+// Rules (WCAG AA, 4.5:1): on-accent on accent-fill; accent on background, background-alt and surface;
+// accent on accent-soft composited over background and background-alt (the alpha badge).
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { THEME_FILES, frontMatter, loadExtensions, contrast, flatten } from './lib.mjs';
+
+export const TOKENS = ['accent-fill', 'on-accent', 'accent', 'accent-soft'];
+export const MIN = 4.5;
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+// themes: { light: {accent tokens}, dark: {...} }; neutrals: { light: {background,...}, dark: {...} }
+export function checkAccent(themes, neutrals) {
+  const problems = [];
+  for (const theme of ['light', 'dark']) {
+    const a = themes?.[theme];
+    if (!a) { problems.push(`${theme}: no accent tokens given`); continue; }
+    const missing = TOKENS.filter((t) => !a[t]);
+    for (const t of missing) problems.push(`${theme}: missing ${t}`);
+    const bad = TOKENS.filter((t) => a[t] && t !== 'accent-soft' && !HEX.test(a[t]));
+    for (const t of bad) problems.push(`${theme}: ${t} must be #rrggbb, got ${a[t]}`);
+    if (missing.length || bad.length) continue;
+    const n = neutrals[theme];
+    const need = (fg, bg, what) => {
+      const got = contrast(fg, bg);
+      if (got < MIN) problems.push(`${theme}: ${what} is ${got.toFixed(2)}:1 (${fg} on ${bg}), needs ${MIN}:1`);
+    };
+    need(a['on-accent'], a['accent-fill'], 'on-accent on accent-fill');
+    for (const s of ['background', 'background-alt', 'surface']) need(a.accent, n[s], `accent on ${s}`);
+    for (const s of ['background', 'background-alt']) {
+      need(a.accent, flatten(a['accent-soft'], n[s]), `accent on accent-soft over ${s}`);
+    }
+  }
+  return problems;
+}
+
+export function shippedAccent() {
+  const ext = loadExtensions();
+  const themes = {}; const neutrals = {};
+  for (const [theme, file] of Object.entries(THEME_FILES)) {
+    const c = frontMatter(file).colors;
+    themes[theme] = { 'accent-fill': c['accent-fill'], 'on-accent': c['on-accent'], accent: c.accent, 'accent-soft': ext.rgba[theme]['accent-soft'] };
+    neutrals[theme] = c;
+  }
+  return { themes, neutrals };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { themes: shipped, neutrals } = shippedAccent();
+  const arg = process.argv[2];
+  let themes = shipped;
+  if (arg) {
+    try { themes = JSON.parse(readFileSync(arg === '-' ? 0 : arg, 'utf8')); }
+    catch (e) { console.error(`check-accent: cannot read accent file ${arg}: ${e.message}`); process.exit(2); }
+  }
+  const problems = checkAccent(themes, neutrals);
+  if (problems.length) {
+    console.error(`check-accent: ${problems.length} problem(s)\n` + problems.map((p) => `  - ${p}`).join('\n'));
+    process.exit(1);
+  }
+  console.log('check-accent: ok (light and dark accent pairs reach 4.5:1)');
+}

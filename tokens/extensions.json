@@ -1,0 +1,32 @@
+{
+  "version": "1",
+  "fontStack": {
+    "sans": "\"Hanken Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "mono": "\"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
+  },
+  "typeScale": {
+    "display": "clamp(42px, 5.1vw, 76px)",
+    "headline": "clamp(30px, 3.3vw, 46px)"
+  },
+  "breakpoints": {
+    "1100": { "gutter": "40px" },
+    "640": { "nav": "56px", "gutter": "20px", "section-top": "72px", "section-bottom": "64px", "lead": "17px" }
+  },
+  "ease": "cubic-bezier(.2,.7,.2,1)",
+  "shadow": {
+    "light": "0 1px 0 rgba(22,23,26,.04), 0 24px 48px -32px rgba(22,23,26,.25)",
+    "dark": "0 1px 0 rgba(255,255,255,.03) inset, 0 32px 64px -40px rgba(0,0,0,.9)"
+  },
+  "rgba": {
+    "light": {
+      "border": "rgba(22,23,26,.15)",
+      "border-faint": "rgba(22,23,26,.08)",
+      "accent-soft": "rgba(210,64,12,.11)"
+    },
+    "dark": {
+      "border": "rgba(241,241,238,.15)",
+      "border-faint": "rgba(241,241,238,.08)",
+      "accent-soft": "rgba(255,107,53,.13)"
+    }
+  }
+}
