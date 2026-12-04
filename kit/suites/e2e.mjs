@@ -1,6 +1,3 @@
-// The shared browser checks a site runs in its own `npm run test:browser`. Interface frozen in plan step 1.
-//
-//   e2eSuite({ test, expect, siteDir }) -> void     (registers Playwright tests; `test` and `expect` are injected)
-export function e2eSuite(options) { // eslint-disable-line no-unused-vars
-  throw new Error('e2eSuite() is implemented in a later plan step');
-}
+// The shared browser checks of an Ālo Labs site: `e2eSuite({ test, expect, siteDir })`, called from the
+// site's own e2e/site.spec.js. The checks are in e2e-checks.js (see the note there on why it is a .js file).
+export { e2eSuite } from './e2e-checks.js';
