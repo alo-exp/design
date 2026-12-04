@@ -27,6 +27,13 @@ test('package.json is private ESM, node>=22, with exactly pinned devDependencies
     '@fontsource-variable/geist-mono': '5.3.0', '@playwright/test': '1.65.0' })) assert.equal(pkg.devDependencies[name], version, name);
 });
 
+test('the site kit engine runs on exactly pinned dependencies: marked and yaml (yaml is no longer a devDependency)', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert.deepEqual(pkg.dependencies, { marked: '18.4.0', yaml: '2.9.1' });
+  assert.equal(pkg.devDependencies.yaml, undefined);
+  for (const [name, version] of Object.entries(pkg.dependencies)) assert.match(version, /^\d+\.\d+\.\d+$/, `${name} must be pinned exactly`);
+});
+
 test('the lockfile is committed and node_modules is ignored', () => {
   assert.ok(JSON.parse(read('package-lock.json')).packages['node_modules/@google/design.md']);
   assert.match(read('.gitignore'), /^node_modules\/?$/m);
