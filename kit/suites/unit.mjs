@@ -3,9 +3,10 @@
 // custom domain root, and reads the result.
 //
 //   unitSuite({ siteDir, describe, test, before }) -> void
+//   doctorSuite({ siteDir, describe, test }) -> void       one test: the site has not drifted from the kit (alo-site doctor)
 //
 // `siteDir` is the folder with site.config.yaml. `describe`, `test` and `before` default to node:test's;
-// they are parameters so a site can wrap them. Interface frozen in plan step 1.
+// they are parameters so a site can wrap them. The interface of unitSuite was frozen in plan step 1.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -15,6 +16,7 @@ import path from 'node:path';
 import * as nodeTest from 'node:test';
 import { build } from '../engine/build.mjs';
 import { loadConfig } from '../engine/config.mjs';
+import { checkSite } from '../engine/doctor.mjs';
 import { canonical, listFiles, meta, read, servedAt, tags, textOf } from './lib.mjs';
 
 const ALLOWED_EXTENSIONS = new Set(['.html', '.css', '.js', '.svg', '.png', '.woff2', '.txt', '.xml']);
@@ -217,4 +219,15 @@ export function unitSuite({ siteDir, describe = nodeTest.describe, test = nodeTe
       });
     });
   }
+}
+
+// The drift check of `alo-site doctor`, as a test: managed files as the installed kit renders them, no copy of a
+// house file, no colour in project.css, and the kit version the site says it is on.
+export function doctorSuite({ siteDir, describe = nodeTest.describe, test = nodeTest.test }) {
+  describe('Drift from the kit', () => {
+    test('the site has not drifted from the kit (npx alo-site doctor)', async () => {
+      const problems = await checkSite(siteDir);
+      assert.equal(problems.length, 0, `${problems.length} ${problems.length === 1 ? 'problem' : 'problems'}:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+    });
+  });
 }

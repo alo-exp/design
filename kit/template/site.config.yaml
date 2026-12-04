@@ -1,0 +1,25 @@
+# The configuration of this Ālo Labs site. The kit checks it: an unknown key is an error, and there is
+# no colour or accent setting, because every Ālo Labs project uses the house tokens unchanged.
+# Every key is explained in alo-design's kit/README.md.
+kit: @@kit@@
+name: @@name@@
+slug: @@slug@@
+tagline: @@tagline@@
+description: @@description@@
+stage: alpha
+# A version such as 0.1.0, or { file: ../package.json, key: version } to read it from the project.
+version: 0.1.0
+repo: @@repo@@
+branch: main
+siteDir: @@siteDir@@
+@@domain@@
+nav:
+  - { label: How it works, href: "#how" }
+  - { label: Features, href: "#features" }
+  - { label: Install, href: "#install" }
+sections:
+  - { id: docs, label: Docs, summary: "How @@nameText@@ is built and why, for contributors and technical readers." }
+  - { id: help, label: Help, summary: "How to install @@nameText@@, use it day to day and fix what goes wrong." }
+og:
+  headline: @@tagline@@
+  subline: MIT licensed and built in the open.

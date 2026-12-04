@@ -1,0 +1,6 @@
+/* Project styles: layout only. Colours, fonts and sizes come from the house tokens (var(--ink),
+   var(--line), var(--surface), ...); a colour value or a redefined house token fails `npm test`. */
+.flow { display: grid; gap: 14px; align-content: center; }
+.flow-stage { display: grid; gap: 4px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--surface); }
+.flow-stage b { font-size: var(--t-h3); }
+.flow-stage span { font-size: var(--t-small); color: var(--muted); }
