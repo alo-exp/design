@@ -4,6 +4,8 @@ Every Ālo Labs project gets the same website: a landing page, Docs and Help wri
 
 The kit is the `alo-site` command (`kit/bin/alo-site.mjs`), the build engine (`kit/engine/`), the page layouts (`kit/layouts/`), the search and docs script (`kit/client/docs.js`), the shared test suites (`kit/suites/`) and the scaffold (`kit/template/`). The house CSS, the house script, the fonts and the favicon come from `css/` and `assets/` in this repository. Nothing is copied into a site: a site depends on the kit at a pinned version, and the build reads everything from there.
 
+Building a site with a coding agent? Give it [`AGENT-PROMPT.md`](AGENT-PROMPT.md): a step-by-step brief for the best site the kit can make, from reading the house style to shipping.
+
 - [Create a site](#create-a-site)
 - [What the site owns](#what-the-site-owns)
 - [Configuration reference](#configuration-reference)
@@ -35,11 +37,11 @@ node "${CLAUDE_PLUGIN_ROOT}/kit/bin/alo-site.mjs" create site --name "Sample" --
 | `--domain` | A custom domain such as `docs.example.org`. Writes `CNAME`. |
 | `--site-dir` | The site folder's path from the repository root. Default: `site` when `<dir>` is called `site`, otherwise `.` (the folder is the repository root). |
 
-It writes the sample site into `<dir>` and the Pages workflow to `.github/workflows/pages.yml` at the repository root, found from `<dir>` and `--site-dir`. It does not run git, create the repository, enable Pages or run npm; those are yours. It refuses a non-empty folder and an existing workflow, and writes nothing in that case.
+It writes the sample site into `<dir>`, and three files at the repository root, found from `<dir>` and `--site-dir`: the Pages workflow at `.github/workflows/pages.yml`, the agent brief `AGENTS.md` (the [agent prompt](AGENT-PROMPT.md) under a notice that says where the site is), and `CLAUDE.md`, a one-line file that imports `AGENTS.md` for Claude Code. It does not run git, create the repository, enable Pages or run npm; those are yours. It refuses a non-empty folder, and a workflow, `AGENTS.md` or `CLAUDE.md` that already exists at the root, and writes nothing in that case.
 
 Then:
 
-1. `cd site && npm install`. This fetches `alo-design` at the tag `github:alo-exp/design#v0.3.0` that `package.json` pins, so that tag has to exist on GitHub. Commit the `package-lock.json` it writes; the workflow runs `npm ci`.
+1. `cd site && npm install`. This fetches `alo-design` at the tag `github:alo-exp/design#v0.3.1` that `package.json` pins, so that tag has to exist on GitHub. Commit the `package-lock.json` it writes; the workflow runs `npm ci`.
 2. Edit `site.config.yaml`, `landing.html` and `content/`.
 3. Run `npm run og` to draw `og.png` from your name and headline. The scaffold ships a placeholder so the first build works.
 4. Run `npm test`, `npm run build` and `npm run test:browser`. The first time, `npx playwright install chromium`.
@@ -64,11 +66,14 @@ A site owns only what makes it that project's site:
 
 The scaffold also writes `package.json`, `tests/site.test.js`, `e2e/site.spec.js` and `.gitignore` once; after that they are the site's to edit.
 
-The kit owns everything else, and the build adds it: the page layouts and partials (header, footer, Docs pages, 404), the house CSS and script, the fonts, the favicon, the search script, the sitemap, `robots.txt` and `CNAME`. A site never holds a copy of one of these. Three files in a site are managed: the kit renders them from `site.config.yaml`, and [doctor](#doctor) fails when they are edited:
+The kit owns everything else, and the build adds it: the page layouts and partials (header, footer, Docs pages, 404), the house CSS and script, the fonts, the favicon, the search script, the sitemap, `robots.txt` and `CNAME`. A site never holds a copy of one of these. Four files in a site are managed: the kit renders them from `site.config.yaml` (and, for `AGENTS.md`, from the prompt), and [doctor](#doctor) fails when they are edited:
 
 - `content/CONTRACT.md`, the content contract for the site's contributors;
 - `playwright.config.js`;
-- `.github/workflows/pages.yml`, at the repository root.
+- `.github/workflows/pages.yml`, at the repository root;
+- `AGENTS.md`, at the repository root: the [agent prompt](AGENT-PROMPT.md) under a notice that says where the site is and how to read it.
+
+`CLAUDE.md`, also at the repository root, is written once and is the team's after that. It imports `AGENTS.md` with the line `@AGENTS.md`, which is how Claude Code reads the brief, and [doctor](#doctor) fails only when that line is missing. Keep your own notes for coding agents in `CLAUDE.md`, below the import.
 
 The accent is the house accent, the same in every project. The configuration has no colour or accent setting, a colour-like key is rejected with a message that says so, and `project.css` may not hold a colour value or redefine a house token.
 
@@ -77,7 +82,7 @@ The accent is the house accent, the same in every project. The configuration has
 `site.config.yaml` is validated when it is read. An unknown key is an error, every problem is listed at once, and each message names the key. This is every key:
 
 ```yaml
-kit: 0.3.0                  # the kit version the site is on
+kit: 0.3.1                  # the kit version the site is on
 name: Sample
 slug: sample                # theme key "sample-theme"
 tagline: A sample project
@@ -154,14 +159,14 @@ The build makes one hashed stylesheet (fonts, house tokens, house CSS, then `pro
 
 ## Deploy on GitHub Pages
 
-The workflow at `.github/workflows/pages.yml` is rendered from the configuration. It runs on pushes to the branch and on pull requests that touch the site folder, any `externalDocs` source folder, the version file or the workflow itself. Pull requests build and test but never deploy; only the branch deploys.
+The workflow at `.github/workflows/pages.yml` is rendered from the configuration. It runs on pushes to the branch and on pull requests that touch the site folder, any `externalDocs` source folder, the version file, `AGENTS.md` or the workflow itself. Pull requests build and test but never deploy; only the branch deploys.
 
 The build job runs `npm ci`, `npm test`, `npm run build` with `SITE_URL` set by `actions/configure-pages` (so the build knows the real address, including a custom domain), installs Chromium, runs `npm run test:browser` and uploads `dist`. A failed browser run keeps its screenshots for a day. Every action is pinned to a commit.
 
 For this to work:
 
 1. Commit `package-lock.json`, because the workflow runs `npm ci`.
-2. The repository must be reachable for `github:alo-exp/design#v0.3.0` to install: public, or with a token. The tag in `package.json` must exist.
+2. The repository must be reachable for `github:alo-exp/design#v0.3.1` to install: public, or with a token. The tag in `package.json` must exist.
 3. In Settings > Pages choose "GitHub Actions" as the source.
 
 ## Custom domain
@@ -177,13 +182,14 @@ npx alo-site upgrade 0.3.1
 npm test && npm run build && npm run test:browser
 ```
 
-`upgrade <version>` bumps the `alo-design` pin in `package.json` and `kit:` in `site.config.yaml`, keeping the comments around them. It never runs npm. The managed files are rendered by the kit that is installed, so they are rewritten when the installed kit is the version you asked for: run `npm install`, then `upgrade` again. Running `upgrade` with the version you are already on rewrites the managed files after a change to the configuration, for example to the sections or to `externalDocs`.
+`upgrade <version>` bumps the `alo-design` pin in `package.json` and `kit:` in `site.config.yaml`, keeping the comments around them. It never runs npm. The managed files are rendered by the kit that is installed, so they are rewritten when the installed kit is the version you asked for: run `npm install`, then `upgrade` again. Running `upgrade` with the version you are already on rewrites the managed files after a change to the configuration, for example to the sections or to `externalDocs`. `CLAUDE.md` is written only when it is missing; a `CLAUDE.md` that exists is never changed.
 
 ## Doctor
 
 `alo-site doctor` (`npm run doctor`) reports drift from the installed kit and exits 1 when it finds any:
 
-- a managed file (`content/CONTRACT.md`, `playwright.config.js`, `.github/workflows/pages.yml`) that is missing or differs from the kit's rendering;
+- a managed file (`content/CONTRACT.md`, `playwright.config.js`, `.github/workflows/pages.yml`, `AGENTS.md`) that is missing or differs from the kit's rendering;
+- a `CLAUDE.md` that is missing, or that does not import `AGENTS.md` with a line `@AGENTS.md`. The rest of `CLAUDE.md` is the team's and is not compared;
 - a copy of a house file in the site: any file with the same bytes as a file in `css/`, `assets/`, `kit/layouts/` or `kit/client/`, or with the name of one of the house CSS and script files;
 - a colour literal in `project.css` (a hex value, an `rgb`, `hsl` or `oklch` function and the like, or a colour name on a colour property), or a house token redefined there;
 - `kit:` in `site.config.yaml`, or the `alo-design` pin in `package.json`, that is not the installed kit's version.

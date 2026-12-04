@@ -29,6 +29,7 @@ node "${CLAUDE_PLUGIN_ROOT}/kit/bin/alo-site.mjs" create site --name "<Name>" --
 2. Edit only the files owned by the site: `site.config.yaml`, `landing.html` and `content/`, plus an optional `project.css` (layout only, no colours) and `project.js`. The kit supplies the layouts, the house CSS and script, the fonts and the search; never copy them in.
 3. Run `npm test`, `npm run build` and `npm run test:browser` in the `site` folder. `npx alo-site doctor` fails on drift from the kit. `npx alo-site upgrade <version>` moves the site to a newer kit.
 4. The guide is `kit/README.md`: the configuration reference, the content contract, deploying on GitHub Pages and a custom domain.
+5. Follow `kit/AGENT-PROMPT.md` step by step: the full brief for building a site well, from reading the house style to shipping and keeping it current.
 
 ### A single page, or a project without the kit
 

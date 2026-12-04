@@ -24,7 +24,7 @@ The reason to use it: the files are the source for everything else. The CSS is g
 | `css/alo.css` | The house components as classes, built only on the tokens. |
 | `assets/` | `assets/fonts/` (the two variable fonts with their licence texts), `assets/theme-init.js` (applies the theme before first paint), `assets/alo.js` (theme toggle, header menu, docs page list, copy buttons) and `assets/favicon.svg`. |
 | `templates/` | Whole pages: `templates/landing.html`, `templates/doc.html` and `templates/404.html`. Project spots are marked `PROJECT:`. |
-| `kit/` | The site kit: `kit/bin/alo-site.mjs` (the `alo-site` command), the build engine, layouts, search script, shared test suites and `kit/template/`, the sample site that `create` copies. The guide is `kit/README.md`. |
+| `kit/` | The site kit: `kit/bin/alo-site.mjs` (the `alo-site` command), the build engine, layouts, search script, shared test suites and `kit/template/`, the sample site that `create` copies. The guide is `kit/README.md`; `kit/AGENT-PROMPT.md` is the brief to give a coding agent that builds a site. |
 | `previews/` | One card per component group, each with the theme toggle. `previews/index.html` links them all. |
 | `skills/alo-design/SKILL.md` | The Claude Code skill: how to apply the system to a project. |
 | `scripts/` | `scripts/build-tokens.mjs` (generates the CSS and the dist files), `scripts/check-accent.mjs` (accent contrast) and `scripts/lib.mjs` (shared helpers). |
@@ -62,9 +62,9 @@ node "${CLAUDE_PLUGIN_ROOT}/kit/bin/alo-site.mjs" create site --name "Sample" --
 cd site && npm install
 ```
 
-`alo-site create` is the command; from a checkout of this repository, run `node kit/bin/alo-site.mjs create ...` instead. Then edit `site.config.yaml`, `landing.html` and `content/`, draw the social preview with `npx alo-site og` inside the site folder, and run its `npm test`, `npm run build` and `npm run test:browser`. The site's `package.json` pins `alo-design` as `github:alo-exp/design#v0.3.0`, so that tag has to exist.
+`alo-site create` is the command; from a checkout of this repository, run `node kit/bin/alo-site.mjs create ...` instead. Then edit `site.config.yaml`, `landing.html` and `content/`, draw the social preview with `npx alo-site og` inside the site folder, and run its `npm test`, `npm run build` and `npm run test:browser`. `alo-site create` also writes `AGENTS.md`, the brief that coding agents follow to build the site, and `CLAUDE.md`, which imports it. The site's `package.json` pins `alo-design` as `github:alo-exp/design#v0.3.1`, so that tag has to exist.
 
-To move a site to a newer kit run `npx alo-site upgrade <version>`, then `npm install`, then the same command again. `npx alo-site doctor` (also part of the site's `npm test`) fails when a managed file differs from the kit's, the site holds a copy of a house file, `project.css` has a colour or redefines a house token, or the kit version differs. The guide, `kit/README.md`, has the configuration reference, the content contract, deploying on GitHub Pages and a custom domain.
+To move a site to a newer kit run `npx alo-site upgrade <version>`, then `npm install`, then the same command again. `npx alo-site doctor` (also part of the site's `npm test`) fails when a managed file differs from the kit's, the site holds a copy of a house file, `project.css` has a colour or redefines a house token, or the kit version differs. The guide, `kit/README.md`, has the configuration reference, the content contract, deploying on GitHub Pages and a custom domain. To have a coding agent build the site, give it `kit/AGENT-PROMPT.md`, a step-by-step brief from reading the house style to shipping.
 
 ## Quick start for a single page
 

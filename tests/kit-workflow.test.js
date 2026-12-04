@@ -36,7 +36,7 @@ describe('the Pages workflow of a site in site/', () => {
   test('pull requests build with the same path filter as main; the filter is the site folder and the workflow itself', async () => {
     const { workflow } = await site();
     assert.deepEqual(paths(workflow.on.pull_request), paths(workflow.on.push));
-    assert.deepEqual(paths(workflow.on.push), ['site/**', '.github/workflows/pages.yml']);
+    assert.deepEqual(paths(workflow.on.push), ['site/**', 'AGENTS.md', '.github/workflows/pages.yml']);
   });
 
   test('deployment stays gated to main, and a pull request without Pages access still builds', async () => {
@@ -94,7 +94,7 @@ describe('the Pages workflow of a site in site/', () => {
 describe('the workflow follows the configuration', () => {
   test('the site folder: a nested folder, and the repository root', async () => {
     const nested = await site({ siteDir: 'web/docs' });
-    assert.deepEqual(paths(nested.workflow.on.push), ['web/docs/**', '.github/workflows/pages.yml']);
+    assert.deepEqual(paths(nested.workflow.on.push), ['web/docs/**', 'AGENTS.md', '.github/workflows/pages.yml']);
     assert.equal(nested.workflow.jobs.build.defaults.run['working-directory'], 'web/docs');
     assert.equal(nested.workflow.jobs.build.steps.find((s) => /upload-pages/.test(s.uses ?? '')).with.path, 'web/docs/dist');
     const top = await site({ siteDir: '.' });
@@ -113,14 +113,14 @@ describe('the workflow follows the configuration', () => {
     const { dir, root } = await site({ extra });
     const render = () => YAML.parse(managedFiles(loadConfig(dir)).find((f) => f.file.endsWith('pages.yml')).content);
     const workflow = render();
-    assert.deepEqual(paths(workflow.on.push), ['site/**', 'docs/next/**', 'NOTES.md', '.github/workflows/pages.yml']);
+    assert.deepEqual(paths(workflow.on.push), ['site/**', 'docs/next/**', 'NOTES.md', 'AGENTS.md', '.github/workflows/pages.yml']);
     assert.deepEqual(paths(workflow.on.pull_request), paths(workflow.on.push));
 
     // A version read from a file in the repository is watched too, so a release redeploys.
     const config = (await read(dir, 'site.config.yaml')).replace(/^version: .*$/m, 'version: { file: ../package.json, key: version }');
     writeFileSync(path.join(dir, 'site.config.yaml'), config);
     writeFileSync(path.join(root, 'package.json'), '{"name":"sample","version":"2.0.0"}');
-    assert.deepEqual(paths(render().on.push), ['site/**', 'docs/next/**', 'NOTES.md', 'package.json', '.github/workflows/pages.yml']);
+    assert.deepEqual(paths(render().on.push), ['site/**', 'docs/next/**', 'NOTES.md', 'package.json', 'AGENTS.md', '.github/workflows/pages.yml']);
   });
 
   test('the name is shown as written, and the rendering is the same every time', async () => {
@@ -133,10 +133,10 @@ describe('the workflow follows the configuration', () => {
     assert.equal(YAML.parse(await read(tricky, WORKFLOW)).name, 'Deploy Acme: "Fast" Co website');
   });
 
-  test('managedFiles lists the workflow, the Playwright config and the content contract', async () => {
+  test('managedFiles lists the workflow, AGENTS.md, the Playwright config and the content contract', async () => {
     const { dir, root } = await site();
     const files = managedFiles(loadConfig(dir));
-    assert.deepEqual(files.map((f) => path.relative(root, f.file)).sort(), ['.github/workflows/pages.yml', 'site/content/CONTRACT.md', 'site/playwright.config.js']);
+    assert.deepEqual(files.map((f) => path.relative(root, f.file)).sort(), ['.github/workflows/pages.yml', 'AGENTS.md', 'site/content/CONTRACT.md', 'site/playwright.config.js']);
     for (const file of files) assert.ok(file.content.length > 100 && !/@@\w+@@/.test(file.content));
   });
 });

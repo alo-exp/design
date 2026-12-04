@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import YAML from 'yaml';
-import { ROOT, existsSync, read } from './helpers.mjs';
+import { ROOT, existsSync, pathsIn, read, siteFileExists as exists } from './helpers.mjs';
 
 // The two written docs: the plugin skill and the README. The skill must not restate token values, so it
 // holds no colour literal. Both files name only repo paths that exist and npm scripts that package.json
@@ -14,7 +14,6 @@ const KIT_README = 'kit/README.md';
 const DOCS = [SKILL, README];
 const PKG = JSON.parse(read('package.json'));
 const FORBIDDEN = [['silver', ' ', 'bullet'], ['silver', '-', 'bullet'], ['exo', '-', 'kernel']].map((p) => p.join(''));
-const EXT = /\.(md|css|js|mjs|svg|html|json)$/;
 
 // The file must exist before its content is checked; the message names it.
 function docText(file) {
@@ -27,31 +26,6 @@ function splitSkill(text) {
   const m = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   assert.ok(m, `${SKILL} must open with YAML front matter between two --- lines`);
   return { data: YAML.parse(m[1]), body: m[2] };
-}
-
-// A path a doc names exists in the repository, or is a file of the site the kit creates (kit/template/): the docs
-// name a new site's own files, such as site.config.yaml and landing.html, without a prefix.
-// project.js is the one optional site file the template does not ship.
-const exists = (p) => existsSync(path.join(ROOT, p)) || existsSync(path.join(ROOT, 'kit', 'template', p)) || p === 'project.js';
-const SLUG = /^[\w.-]+\/[\w.-]+$/; // owner/repo as GitHub names it, for example the marketplace in an install command
-
-// Repo paths named in backticks and in fenced code blocks. Each span is split on spaces. A token counts as a path
-// when it has a slash or ends in a known file extension. Quotes, trailing punctuation, a leading
-// ${CLAUDE_PLUGIN_ROOT}/ and a leading <project>/ are removed first. Tokens that still hold a placeholder, a glob, a
-// URL, a flag, an absolute path, an npm scope (@scope/name) or a GitHub owner/repo slug that is not a repo path are
-// skipped.
-function pathsIn(text) {
-  const spans = [...text.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]);
-  const fenced = [...text.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)].map((m) => m[1]);
-  const tokens = [...spans, ...fenced].flatMap((s) => s.split(/\s+/));
-  return tokens
-    .map((t) => t.replace(/^["']+|["']+$/g, '').replace(/[.,;:)]+$/, ''))
-    .map((t) => t.replace(/^\$\{CLAUDE_PLUGIN_ROOT\}\//, '').replace(/^<project>\//, ''))
-    .filter((t) => t && !t.startsWith('-') && !t.startsWith('/') && !t.startsWith('@') && !t.includes('://'))
-    .filter((t) => !/[<>${}*]/.test(t))
-    .filter((t) => !t.startsWith('github:')) // a dependency specifier, not a path
-    .filter((t) => t.includes('/') || EXT.test(t))
-    .filter((t) => !(SLUG.test(t) && !EXT.test(t) && !exists(t)));
 }
 
 describe('README.md and skills/alo-design/SKILL.md name only what exists', () => {
@@ -271,7 +245,7 @@ describe('the site kit is named in the written docs', () => {
 
   test(`${README}: a table row for kit/, a "Start a site" quick start, and upgrade and doctor`, () => {
     const text = docText(README);
-    for (const needle of ['| `kit/` |', '## Start a site', 'alo-site create', 'alo-site upgrade', 'alo-site doctor', 'kit/README.md', 'site.config.yaml', 'v0.3.0']) {
+    for (const needle of ['| `kit/` |', '## Start a site', 'alo-site create', 'alo-site upgrade', 'alo-site doctor', 'kit/README.md', 'site.config.yaml', 'v0.3.1', 'AGENTS.md']) {
       assert.ok(text.includes(needle), `README lacks "${needle}"`);
     }
     assert.ok(text.indexOf('## Start a site') > -1 && text.indexOf('## Start a site') < text.indexOf('## Quick start for a single page'), 'the kit comes before the single-page quick start');
@@ -301,7 +275,7 @@ describe(KIT_README, () => {
   test('names the commands, the scripts, the managed files and the deploy steps', () => {
     const text = docText(KIT_README);
     const must = ['alo-site create', 'alo-site build', 'alo-site preview', 'alo-site og', 'alo-site doctor', 'alo-site upgrade', 'npm install', 'npm test', 'npm run build',
-      'npm run test:browser', 'npm run og', 'npm run doctor', 'content/CONTRACT.md', 'playwright.config.js', '.github/workflows/pages.yml', 'project.css', 'project.js', 'og.png',
+      'npm run test:browser', 'npm run og', 'npm run doctor', 'content/CONTRACT.md', 'playwright.config.js', '.github/workflows/pages.yml', 'AGENTS.md', 'CLAUDE.md', 'project.css', 'project.js', 'og.png',
       'CNAME', 'GitHub Actions', 'SITE_URL', 'github:alo-exp/design#v', 'allowedHosts', 'house accent', 'ALO_SITE_CHROMIUM', 'unitSuite', 'doctorSuite', 'e2eSuite'];
     assert.deepEqual(must.filter((s) => !text.includes(s)), []);
   });
@@ -327,4 +301,54 @@ describe('the version in the docs is the version of the kit', () => {
       assert.deepEqual(pins.filter((v) => v !== PKG.version), []);
     });
   }
+});
+
+// The prompt a coding agent follows to build a site with the kit. It sits at the root of the kit, the kit's guide and
+// the README send a reader to it, and it says only what the kit really does.
+const AGENT_PROMPT = 'kit/AGENT-PROMPT.md';
+
+describe(AGENT_PROMPT, () => {
+  test('the kit guide, the README and the skill send a reader to it', () => {
+    for (const file of [KIT_README, README, SKILL]) {
+      assert.ok(docText(file).includes('AGENT-PROMPT.md'), `${file} does not name AGENT-PROMPT.md`);
+    }
+  });
+
+  test('it walks an agent through the whole job, in order: read, create, fill, check, ship', () => {
+    const text = docText(AGENT_PROMPT);
+    const headings = [...text.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+    const steps = ['Read first', 'Create the site', 'Configure', 'Write the landing page', 'Write Docs and Help', 'Check', 'Ship', 'Keep it current'];
+    const at = steps.map((s) => headings.findIndex((h) => h.startsWith(s)));
+    assert.deepEqual(steps.filter((_, i) => at[i] < 0), [], 'missing steps');
+    assert.deepEqual([...at].sort((a, b) => a - b), at, 'steps out of order');
+  });
+
+  test('it names the commands, the files a site owns, the managed files and every check', () => {
+    const text = docText(AGENT_PROMPT);
+    const must = ['alo-site.mjs" create', '--name', '--repo', 'npm install', 'site.config.yaml', 'landing.html', 'content/', 'project.css', 'project.js',
+      'og.png', 'npm run og', 'npm test', 'npm run build', 'npm run test:browser', 'npm run preview', 'npm run doctor', 'npx playwright install chromium',
+      'npx alo-site upgrade', 'content/CONTRACT.md', 'playwright.config.js', '.github/workflows/pages.yml', 'AGENTS.md', 'CLAUDE.md', 'package-lock.json', 'GitHub Actions',
+      'kit/README.md', 'DESIGN.md', 'DESIGN.dark.md', 'previews/', 'externalDocs', 'sections', 'allowedHosts', 'domain', '<!-- scene -->', '.hero-visual',
+      '{{asset}}', 'house accent', 'keywords', 'order', 'summary', 'title', 'group', 'index.md'];
+    assert.deepEqual(must.filter((s) => !text.includes(s)), []);
+  });
+
+  test('it states the hard rules: no copied house file, no colour, no raw HTML or image in content, no h1, one highlighted word', () => {
+    const text = docText(AGENT_PROMPT);
+    for (const re of [/never copy/i, /no colour/i, /raw HTML/, /no image/i, /no `#` heading|no h1/i, /one highlighted word|one word/i, /weight 500/, /Docs[^.\n]*contributors/, /Help[^.\n]*use/]) {
+      assert.match(text, re);
+    }
+  });
+
+  test('every repo path it names exists, it pins the kit version, and it holds no colour literal or forbidden spelling', () => {
+    const text = docText(AGENT_PROMPT);
+    const named = [...text.matchAll(/`((?:kit|css|assets|templates|previews|scripts|tokens)\/[^`\s]*|DESIGN(?:\.dark)?\.md)`/g)].map((m) => m[1].replace(/[.,;:)]+$/, '')).filter((p) => !/[<>*]/.test(p));
+    assert.ok(named.length >= 8, 'the prompt names repo paths');
+    assert.deepEqual(named.filter((p) => !existsSync(path.join(ROOT, p))), []);
+    const pins = [...text.matchAll(/github:alo-exp\/design#v(\d+\.\d+\.\d+)/g)].map((m) => m[1]);
+    assert.ok(pins.length > 0, 'shows the pin');
+    assert.deepEqual(pins.filter((v) => v !== PKG.version), []);
+    assert.doesNotMatch(text, /(?<![\w&])#[0-9a-fA-F]{3,8}(?![\w-])|\b(?:rgba?|hsla?|oklch)\(/);
+    assert.deepEqual(FORBIDDEN.filter((w) => text.toLowerCase().includes(w)), []);
+  });
 });

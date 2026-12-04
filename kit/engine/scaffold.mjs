@@ -5,9 +5,11 @@
 //   create({ args, cwd }) / upgrade({ args, cwd }) -> Promise<exit code>
 //
 // The scaffold source is kit/template/: a minimal sample site. Its files hold @@key@@ where the answers
-// go (the build's own {{key}} values in landing.html are left alone). Three files are managed: the
-// Playwright config, content/CONTRACT.md and the Pages workflow, which belongs at the repository root.
-// Nothing here runs git, creates a repository, enables Pages or runs npm: the host does those.
+// go (the build's own {{key}} values in landing.html are left alone). Four files are managed: the
+// Playwright config, content/CONTRACT.md, the Pages workflow and AGENTS.md (the agent brief: kit/AGENT-PROMPT.md
+// under a notice). The workflow and AGENTS.md belong at the repository root. CLAUDE.md is written beside them
+// once, imports AGENTS.md, and is the team's file after that. Nothing here runs git, creates a repository,
+// enables Pages or runs npm: the host does those.
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -17,10 +19,16 @@ import { CONFIG_FILE, ConfigError, KIT_ROOT, KIT_VERSION, loadConfig, parseConfi
 
 export const TEMPLATE_DIR = path.join(KIT_ROOT, 'kit', 'template');
 export const WORKFLOW_PATH = '.github/workflows/pages.yml';
+// The agent brief at the repository root, beside the workflow. CLAUDE.md imports it for Claude Code.
+export const AGENTS_PATH = 'AGENTS.md';
+export const CLAUDE_PATH = 'CLAUDE.md';
+const PROMPT_FILE = path.join(KIT_ROOT, 'kit', 'AGENT-PROMPT.md');
+const CLAUDE_TEMPLATE = path.join(TEMPLATE_DIR, 'root', 'CLAUDE.md');
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 // Template files that are written under another name, and the ones that are not copied from the template folder.
+// workflow/ and root/ are written at the repository root by scaffold(), not into the site.
 const RENAMED = { gitignore: '.gitignore' };
-const SKIPPED = new Set(['workflow']);
+const SKIPPED = new Set(['workflow', 'root']);
 
 // Replaces @@key@@. A line that holds only a placeholder is replaced by the lines of the value, or removed when the value is empty.
 export function fill(template, values, where = 'a template file') {
@@ -62,7 +70,7 @@ function workflowValues(config) {
     }
     const version = versionFileOf(config);
     if (version) watched.push(version);
-    watched.push(WORKFLOW_PATH);
+    watched.push(AGENTS_PATH, WORKFLOW_PATH);
   }
   return {
     workflowName: json(`Deploy ${config.name} website`),
@@ -89,17 +97,45 @@ These files have no frontmatter and are not held to the rules above. The title, 
   return { sectionNames: listOf(config.sections.map((s) => s.label)), layout, repoBlob: config.repoBlob, external };
 }
 
-// The files the kit owns in a site, as the installed kit renders them for this configuration.
+// The notice above the prompt in AGENTS.md: where the site is, what create wrote beside this file, and where the
+// plugin is. The prompt names paths from the plugin root; in a site that root is node_modules/alo-design, and the
+// npm package does not hold the design files (DESIGN.md, DESIGN.dark.md, previews/), so they are read on GitHub.
+function agentsNote(config) {
+  const where = config.siteDir === '.'
+    ? 'This repository is the site: the folder that holds `site.config.yaml` is the repository root. Run the commands of this file there.'
+    : `The site is in \`${config.siteDir}/\`, the folder that holds \`site.config.yaml\`. Run the commands of this file there.`;
+  return [
+    '## About this copy',
+    '',
+    `${where} \`alo-site create\` has already run, so skip its command in "Create the site"; the steps after it still apply. Do not run it again: it refuses a folder that is not empty.`,
+    '',
+    '`alo-site create` also wrote `CLAUDE.md`, which imports this file for Claude Code, and `.github/workflows/pages.yml`, the Pages deploy, both at the repository root. The kit manages this file and the workflow. `CLAUDE.md` is yours: add your notes below its `@AGENTS.md` line.',
+    '',
+    `In this file \`\${CLAUDE_PLUGIN_ROOT}\` means \`node_modules/alo-design\`, once \`npm install\` has run in the site folder. The npm package holds the kit, the layouts, the house CSS and fonts, and the sample site, but not \`DESIGN.md\`, \`DESIGN.dark.md\` or \`previews/\`. Read those on GitHub, at https://github.com/alo-exp/design, at the tag v${KIT_VERSION}.`,
+  ].join('\n');
+}
+
+// AGENTS.md: the kit's prompt under the managed notice and the note about this copy.
+function agentsFile(config) {
+  const prompt = readFileSync(PROMPT_FILE, 'utf8').replace(/\n+$/, '');
+  const template = readFileSync(path.join(TEMPLATE_DIR, 'root', 'AGENTS.md'), 'utf8');
+  return fill(template, { kit: KIT_VERSION, site: agentsNote(config), prompt }, 'root/AGENTS.md');
+}
+
+// The files the kit owns in a site, as the installed kit renders them for this configuration. Each carries the hint
+// that `alo-site doctor` gives for drift: where the owner's change belongs.
 export function managedFiles(config) {
   const root = repoRootOf(config);
   const rel = (file) => path.relative(root, file).split(path.sep).join('/');
   const read = (...parts) => readFileSync(path.join(TEMPLATE_DIR, ...parts), 'utf8');
+  const siteHint = 'put your change in site.config.yaml';
   const entries = [
-    [path.join(root, WORKFLOW_PATH), fill(read('workflow', 'pages.yml'), workflowValues(config), 'workflow/pages.yml')],
-    [path.join(config.dir, 'playwright.config.js'), read('playwright.config.js')],
-    [path.join(config.dir, 'content', 'CONTRACT.md'), fill(read('content', 'CONTRACT.md'), contractValues(config), 'content/CONTRACT.md')],
+    { file: path.join(root, WORKFLOW_PATH), content: fill(read('workflow', 'pages.yml'), workflowValues(config), 'workflow/pages.yml'), hint: siteHint },
+    { file: path.join(config.dir, 'playwright.config.js'), content: read('playwright.config.js'), hint: siteHint },
+    { file: path.join(config.dir, 'content', 'CONTRACT.md'), content: fill(read('content', 'CONTRACT.md'), contractValues(config), 'content/CONTRACT.md'), hint: siteHint },
+    { file: path.join(root, AGENTS_PATH), content: agentsFile(config), hint: 'keep your own notes for coding agents in CLAUDE.md' },
   ];
-  return entries.map(([file, content]) => ({ file, label: rel(file), content }));
+  return entries.map(({ file, content, hint }) => ({ file, label: rel(file), content, hint }));
 }
 
 // ----- create -----
@@ -148,12 +184,16 @@ export async function scaffold({ dir, name, repo, slug, tagline, description, do
     else if (rel.endsWith('.png')) writes.push([file, await readFile(path.join(TEMPLATE_DIR, ...rel.split('/')))]);
     else writes.push([file, fill(await readFile(path.join(TEMPLATE_DIR, ...rel.split('/')), 'utf8'), common, rel)]);
   }
-  const workflow = path.join(root, WORKFLOW_PATH);
-  writes.push([workflow, managed.get(workflow)]);
+  // The files at the repository root: the Pages workflow, the agent brief and the file that imports it.
+  const rootFiles = [WORKFLOW_PATH, AGENTS_PATH, CLAUDE_PATH].map((rel) => path.join(root, rel));
+  const [workflow, agents, claude] = rootFiles;
+  writes.push([workflow, managed.get(workflow)], [agents, managed.get(agents)], [claude, await readFile(CLAUDE_TEMPLATE, 'utf8')]);
 
   // Refuse before anything is written.
   if (existsSync(target) && (await readdir(target)).length > 0) throw new Error(`${target} is not empty; create writes a new site and never touches existing files`);
-  if (existsSync(workflow)) throw new Error(`${workflow} already exists; this site would replace it. Move it away, or choose another folder`);
+  for (const file of rootFiles) {
+    if (existsSync(file)) throw new Error(`${file} already exists; this site would replace it. Move it away, or choose another folder`);
+  }
   for (const [file, content] of writes) {
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, content);
@@ -194,6 +234,7 @@ export async function create({ args, cwd = process.cwd() } = {}) {
     const here = (file) => path.relative(cwd, file) || '.';
     console.log(`Created the ${result.config.name} site in ${here(result.dir)}
   Pages workflow: ${here(path.join(result.root, WORKFLOW_PATH))}
+  Agent brief:    ${here(path.join(result.root, AGENTS_PATH))}, imported by ${here(path.join(result.root, CLAUDE_PATH))}
   Kit version:    ${KIT_VERSION} (alo-design is pinned to v${KIT_VERSION} in package.json)
 
 Next:
@@ -249,6 +290,9 @@ export async function upgrade({ args, cwd = process.cwd() } = {}) {
         await mkdir(path.dirname(managed.file), { recursive: true });
         if (!existsSync(managed.file) || readFileSync(managed.file, 'utf8') !== managed.content) { await writeFile(managed.file, managed.content); changed.push(managed.label); }
       }
+      // CLAUDE.md is the team's file: the kit writes it only when it is missing, and never changes it.
+      const claude = path.join(repoRootOf(config), CLAUDE_PATH);
+      if (!existsSync(claude)) { await writeFile(claude, await readFile(CLAUDE_TEMPLATE, 'utf8')); changed.push(CLAUDE_PATH); }
     }
     console.log(`${config.name}: kit ${config.kit} -> ${version}. ${changed.length > 0 ? `Updated ${changed.join(', ')}.` : 'Nothing needed changing.'}`);
     if (!pinned) console.log('package.json does not pin alo-design to a GitHub tag (it points elsewhere), so it was left as it is.');

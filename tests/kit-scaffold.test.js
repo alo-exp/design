@@ -2,10 +2,10 @@
 // another kit version. The scaffold is the sample site in kit/template/; the result must pass the
 // kit's own shared unit checks and the doctor.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { before, describe, test } from 'node:test';
-import { KIT_VERSION, loadConfig } from '../kit/engine/config.mjs';
+import { KIT_ROOT, KIT_VERSION, loadConfig } from '../kit/engine/config.mjs';
 import { build } from '../kit/engine/build.mjs';
 import { checkSite } from '../kit/engine/doctor.mjs';
 import { create, scaffold, upgrade } from '../kit/engine/scaffold.mjs';
@@ -32,7 +32,7 @@ describe('scaffold: the files it writes', () => {
   test('the site folder holds the sample site, and the Pages workflow goes to the repository root', async () => {
     const { root, dir, result } = await make();
     assert.deepEqual(await listFiles(dir), TREE);
-    assert.deepEqual(await listFiles(root), ['.github/workflows/pages.yml', ...TREE.map((f) => `site/${f}`)].sort());
+    assert.deepEqual(await listFiles(root), ['.github/workflows/pages.yml', 'AGENTS.md', 'CLAUDE.md', ...TREE.map((f) => `site/${f}`)].sort());
     assert.equal(result.root, root);
     assert.equal(result.dir, dir);
   });
@@ -99,7 +99,7 @@ describe('scaffold: the files it writes', () => {
     assert.match(e2e, /e2eSuite\(\{ test, expect, siteDir/);
     assert.ok(e2e.trim().split('\n').length <= 4, 'the browser spec is three lines of code');
     assert.match(await read(dir, '.gitignore'), /^node_modules\/$/m);
-    for (const file of [...(await listFiles(dir)).filter((f) => !f.endsWith('.png')).map((f) => path.join(dir, f)), path.join(root, '.github/workflows/pages.yml')]) {
+    for (const file of [...(await listFiles(dir)).filter((f) => !f.endsWith('.png')).map((f) => path.join(dir, f)), path.join(root, '.github/workflows/pages.yml'), path.join(root, 'AGENTS.md'), path.join(root, 'CLAUDE.md')]) {
       assert.doesNotMatch(readFileSync(file, 'utf8'), /@@\w+@@/, `${file} has an unfilled placeholder`);
     }
   });
@@ -180,6 +180,8 @@ describe('alo-site create (the command)', () => {
     assert.match(stdout, /npm install/);
     assert.match(stdout, /npm run og/);
     assert.match(stdout, /pages\.yml/);
+    assert.match(stdout, /AGENTS\.md/);
+    assert.match(stdout, /CLAUDE\.md/);
     assert.equal(loadConfig(path.join(root, 'site')).tagline, 'Small and fast');
     assert.equal(loadConfig(path.join(root, 'site')).domain, 'sample.alolabs.dev');
   });
@@ -230,6 +232,58 @@ describe('the scaffolded site works', () => {
 const checked = await make({ domain: 'sample.alolabs.dev' });
 unitSuite({ siteDir: checked.dir, describe, test, before });
 doctorSuite({ siteDir: checked.dir, describe, test });
+
+describe('AGENTS.md and CLAUDE.md: the brief every site gets', () => {
+  const PROMPT = readFileSync(path.join(KIT_ROOT, 'kit', 'AGENT-PROMPT.md'), 'utf8').replace(/\n+$/, '');
+
+  test('AGENTS.md at the repository root is the kit prompt under a managed notice, and CLAUDE.md imports it', async () => {
+    const { root, dir } = await make();
+    const agents = await read(root, 'AGENTS.md');
+    assert.ok(agents.startsWith(`<!-- Managed by the alo-design site kit, version ${KIT_VERSION}.`), 'it opens with the managed notice');
+    assert.ok(agents.includes(PROMPT), 'it holds the whole prompt, unchanged');
+    assert.equal(await read(root, 'CLAUDE.md'), '@AGENTS.md\n');
+    assert.ok(!existsSync(path.join(dir, 'AGENTS.md')), 'the brief is at the repository root, not in the site folder');
+    assert.doesNotMatch(agents, /@@\w+@@/);
+  });
+
+  test('the notice tells the agent where the site is, that create has run, and where the plugin is', async () => {
+    const { root } = await make();
+    const agents = await read(root, 'AGENTS.md');
+    for (const needle of ['The site is in `site/`', 'has already run', '`node_modules/alo-design`', '`DESIGN.md`', '`previews/`', 'https://github.com/alo-exp/design', `v${KIT_VERSION}`]) {
+      assert.ok(agents.includes(needle), `AGENTS.md lacks "${needle}"`);
+    }
+  });
+
+  test('a site that is the repository root says so, and names no site folder', async () => {
+    const root = await tempDir('agents-root');
+    await scaffold({ dir: root, name: 'Sample', repo: REPO });
+    const agents = await read(root, 'AGENTS.md');
+    assert.ok(agents.includes('This repository is the site'));
+    assert.ok(!agents.includes('The site is in `'));
+    assert.equal(await read(root, 'CLAUDE.md'), '@AGENTS.md\n');
+  });
+
+  test('an AGENTS.md or CLAUDE.md already at the repository root is refused, and nothing is written', async () => {
+    for (const name of ['AGENTS.md', 'CLAUDE.md']) {
+      const root = await tempDir('scaffold-brief');
+      writeFileSync(path.join(root, name), 'mine\n');
+      await assert.rejects(scaffold({ dir: path.join(root, 'site'), name: 'Sample', repo: REPO }), new RegExp(`${name.replace('.', '\\.')} already exists`));
+      assert.deepEqual(await listFiles(root), [name]);
+    }
+  });
+
+  test('upgrade at the installed version rewrites AGENTS.md and writes a missing CLAUDE.md, but never overwrites one the team wrote', async () => {
+    const { root, dir } = await make();
+    writeFileSync(path.join(root, 'AGENTS.md'), 'edited by hand\n');
+    rmSync(path.join(root, 'CLAUDE.md'));
+    assert.equal(await upgrade({ args: [KIT_VERSION], cwd: dir }), 0);
+    assert.deepEqual(await checkSite(dir), []);
+    assert.equal(await read(root, 'CLAUDE.md'), '@AGENTS.md\n');
+    writeFileSync(path.join(root, 'CLAUDE.md'), '@AGENTS.md\n\nUse pnpm here.\n');
+    assert.equal(await upgrade({ args: [KIT_VERSION], cwd: dir }), 0);
+    assert.equal(await read(root, 'CLAUDE.md'), '@AGENTS.md\n\nUse pnpm here.\n');
+  });
+});
 
 describe('alo-site upgrade', () => {
   test('moves the dependency pin and kit: to the version, keeps the rest of the configuration, and re-renders the managed files', async () => {

@@ -5,18 +5,18 @@
 //   houseTokens() -> Set<string>                   the custom properties css/alo-tokens.css defines
 //   doctor({ args, cwd }) -> Promise<exit code>
 //
-// It fails when a managed file (the Pages workflow, the Playwright config, content/CONTRACT.md)
-// differs from the installed kit's rendering, when the site holds a copy of a house file, when
-// project.css has a colour literal or redefines a house token, and when `kit:` in the configuration,
-// or the alo-design pin in package.json, is not the installed kit's version. The suites run it in
-// a site's own `npm test` (doctorSuite in suites/unit.mjs). Build time and test time only.
+// It fails when a managed file (the Pages workflow, the Playwright config, content/CONTRACT.md, AGENTS.md)
+// differs from the installed kit's rendering, when CLAUDE.md is missing or does not import AGENTS.md, when the
+// site holds a copy of a house file, when project.css has a colour literal or redefines a house token, and when
+// `kit:` in the configuration, or the alo-design pin in package.json, is not the installed kit's version. The
+// suites run it in a site's own `npm test` (doctorSuite in suites/unit.mjs). Build time and test time only.
 import { existsSync, readFileSync } from 'node:fs';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { KIT_ROOT, KIT_VERSION, loadConfig } from './config.mjs';
-import { managedFiles } from './scaffold.mjs';
+import { KIT_ROOT, KIT_VERSION, loadConfig, repoRootOf } from './config.mjs';
+import { AGENTS_PATH, CLAUDE_PATH, managedFiles } from './scaffold.mjs';
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'test-results', '.git']);
 
@@ -137,9 +137,14 @@ export async function checkSite(siteDir) {
   for (const managed of managedFiles(config)) {
     if (!existsSync(managed.file)) problems.push(`${managed.label} is missing. The kit manages it: run npx alo-site upgrade ${KIT_VERSION} to write it`);
     else if (readFileSync(managed.file, 'utf8') !== managed.content) {
-      problems.push(`${managed.label} differs from the kit's rendering (kit ${KIT_VERSION}). It is managed by the kit; put your change in site.config.yaml, or run npx alo-site upgrade ${KIT_VERSION} to rewrite it`);
+      problems.push(`${managed.label} differs from the kit's rendering (kit ${KIT_VERSION}). It is managed by the kit; ${managed.hint}, or run npx alo-site upgrade ${KIT_VERSION} to rewrite it`);
     }
   }
+
+  // CLAUDE.md is the team's file, so its other content is not compared. Claude Code reads the brief only through its import.
+  const claude = path.join(repoRootOf(config), CLAUDE_PATH);
+  if (!existsSync(claude)) problems.push(`${CLAUDE_PATH} is missing, so Claude Code would not read ${AGENTS_PATH}. Run npx alo-site upgrade ${KIT_VERSION} to write it`);
+  else if (!/^@AGENTS\.md[ \t]*$/m.test(readFileSync(claude, 'utf8'))) problems.push(`${CLAUDE_PATH} does not import ${AGENTS_PATH}, so Claude Code would not read the brief. Add the line @AGENTS.md`);
 
   problems.push(...await copiesOfHouseFiles(dir));
 
