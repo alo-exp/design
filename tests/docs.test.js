@@ -10,6 +10,7 @@ import { ROOT, existsSync, read } from './helpers.mjs';
 
 const SKILL = 'skills/alo-design/SKILL.md';
 const README = 'README.md';
+const KIT_README = 'kit/README.md';
 const DOCS = [SKILL, README];
 const PKG = JSON.parse(read('package.json'));
 const FORBIDDEN = [['silver', ' ', 'bullet'], ['silver', '-', 'bullet'], ['exo', '-', 'kernel']].map((p) => p.join(''));
@@ -28,7 +29,10 @@ function splitSkill(text) {
   return { data: YAML.parse(m[1]), body: m[2] };
 }
 
-const exists = (p) => existsSync(path.join(ROOT, p));
+// A path a doc names exists in the repository, or is a file of the site the kit creates (kit/template/): the docs
+// name a new site's own files, such as site.config.yaml and landing.html, without a prefix.
+// project.js is the one optional site file the template does not ship.
+const exists = (p) => existsSync(path.join(ROOT, p)) || existsSync(path.join(ROOT, 'kit', 'template', p)) || p === 'project.js';
 const SLUG = /^[\w.-]+\/[\w.-]+$/; // owner/repo as GitHub names it, for example the marketplace in an install command
 
 // Repo paths named in backticks and in fenced code blocks. Each span is split on spaces. A token counts as a path
@@ -45,6 +49,7 @@ function pathsIn(text) {
     .map((t) => t.replace(/^\$\{CLAUDE_PLUGIN_ROOT\}\//, '').replace(/^<project>\//, ''))
     .filter((t) => t && !t.startsWith('-') && !t.startsWith('/') && !t.startsWith('@') && !t.includes('://'))
     .filter((t) => !/[<>${}*]/.test(t))
+    .filter((t) => !t.startsWith('github:')) // a dependency specifier, not a path
     .filter((t) => t.includes('/') || EXT.test(t))
     .filter((t) => !(SLUG.test(t) && !EXT.test(t) && !exists(t)));
 }
@@ -135,7 +140,7 @@ describe(README, () => {
 
   test('its table of contents names every top-level part of the repo', () => {
     const text = docText(README);
-    const parts = ['DESIGN.md', 'DESIGN.dark.md', 'tokens/extensions.json', 'css/', 'assets/', 'templates/', 'previews/',
+    const parts = ['DESIGN.md', 'DESIGN.dark.md', 'tokens/extensions.json', 'css/', 'assets/', 'templates/', 'kit/', 'previews/',
       'skills/alo-design/SKILL.md', 'scripts/', 'dist/', 'tests/', 'e2e/', '.claude-plugin/plugin.json'];
     assert.deepEqual(parts.filter((p) => !text.includes(`\`${p}`)), []);
   });
@@ -238,4 +243,88 @@ describe('the prose matches the code', () => {
   test('scripts/build-tokens.mjs says the dist exports come from DESIGN.md (light) only', () => {
     assert.match(read('scripts/build-tokens.mjs').split('import')[0], /dist\/[\s\S]*DESIGN\.md \(light\) only/);
   });
+});
+
+// The site kit: the skill and the README send a reader to it, and its own guide covers the whole workflow.
+describe('the site kit is named in the written docs', () => {
+  test(`${SKILL}: a whole site starts with the kit's create command, before the copy steps, and the search is no longer missing`, () => {
+    const text = docText(SKILL);
+    for (const needle of ['site kit', 'node "${CLAUDE_PLUGIN_ROOT}/kit/bin/alo-site.mjs" create', '--name', '--repo', 'site.config.yaml', 'landing.html', 'content/', 'kit/README.md', 'kit/client/docs.js']) {
+      assert.ok(text.includes(needle), `SKILL lacks "${needle}"`);
+    }
+    const section2 = text.split('## 2. Set up a new project')[1].split('## 3.')[0];
+    assert.ok(section2.indexOf('alo-site.mjs" create') > -1 && section2.indexOf('alo-site.mjs" create') < section2.indexOf('mkdir -p css assets'), 'the create command comes before the copy steps');
+    assert.doesNotMatch(text, /ships no search script/);
+    assert.doesNotMatch(text, /supplies one/);
+  });
+
+  test(`${SKILL}: says what the site owns and that the house accent stays`, () => {
+    const text = docText(SKILL);
+    assert.match(text, /owned by the site/);
+    assert.match(text, /npx alo-site doctor/);
+  });
+
+  test(`${SKILL}: the description covers a new project website or docs site`, () => {
+    const { data } = splitSkill(docText(SKILL));
+    assert.ok(data.description.includes('new project website or docs site'), data.description);
+  });
+
+  test(`${README}: a table row for kit/, a "Start a site" quick start, and upgrade and doctor`, () => {
+    const text = docText(README);
+    for (const needle of ['| `kit/` |', '## Start a site', 'alo-site create', 'alo-site upgrade', 'alo-site doctor', 'kit/README.md', 'site.config.yaml', 'v0.3.0']) {
+      assert.ok(text.includes(needle), `README lacks "${needle}"`);
+    }
+    assert.ok(text.indexOf('## Start a site') > -1 && text.indexOf('## Start a site') < text.indexOf('## Quick start for a single page'), 'the kit comes before the single-page quick start');
+  });
+
+  test(`${README}: does not claim that Optimax has the shared source of the site; names no other project's files`, () => {
+    assert.doesNotMatch(docText(README), /site\/src\/styles\.css/);
+  });
+});
+
+describe(KIT_README, () => {
+  const KIT_SECTIONS = ['Create a site', 'What the site owns', 'Configuration reference', 'Content contract', 'Build, preview and the social preview', 'Deploy on GitHub Pages', 'Custom domain', 'Upgrade', 'Doctor', 'Tests'];
+
+  test('has a section for each part of the workflow', () => {
+    const text = docText(KIT_README);
+    const headings = [...text.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1]);
+    assert.deepEqual(KIT_SECTIONS.filter((h) => !headings.some((x) => x.startsWith(h))), []);
+  });
+
+  test('the configuration reference names every key of the fixture configuration, which uses every key the kit knows', () => {
+    const text = docText(KIT_README);
+    const config = YAML.parse(read('tests', 'fixtures', 'kit', 'repo', 'site', 'site.config.yaml'));
+    const keys = [...Object.keys(config), ...Object.keys(config.cta), ...Object.keys(config.og), ...Object.keys(config.externalDocs[0]), ...Object.keys(config.version), 'id', 'label', 'summary', 'href'];
+    assert.deepEqual([...new Set(keys)].filter((k) => !text.includes(`\`${k}\``)), []);
+  });
+
+  test('names the commands, the scripts, the managed files and the deploy steps', () => {
+    const text = docText(KIT_README);
+    const must = ['alo-site create', 'alo-site build', 'alo-site preview', 'alo-site og', 'alo-site doctor', 'alo-site upgrade', 'npm install', 'npm test', 'npm run build',
+      'npm run test:browser', 'npm run og', 'npm run doctor', 'content/CONTRACT.md', 'playwright.config.js', '.github/workflows/pages.yml', 'project.css', 'project.js', 'og.png',
+      'CNAME', 'GitHub Actions', 'SITE_URL', 'github:alo-exp/design#v', 'allowedHosts', 'house accent', 'ALO_SITE_CHROMIUM', 'unitSuite', 'doctorSuite', 'e2eSuite'];
+    assert.deepEqual(must.filter((s) => !text.includes(s)), []);
+  });
+
+  test('every kit-side path it names in backticks exists', () => {
+    const named = [...docText(KIT_README).matchAll(/`((?:kit|css|assets|templates|scripts|tokens)\/[^`\s]*)`/g)].map((m) => m[1].replace(/[.,;:)]+$/, '')).filter((p) => !/[<>*]/.test(p));
+    assert.ok(named.length >= 8, 'the guide names kit paths');
+    assert.deepEqual(named.filter((p) => !existsSync(path.join(ROOT, p))), []);
+  });
+
+  test('names no forbidden spelling, no other project, and holds no colour literal', () => {
+    const text = docText(KIT_README);
+    assert.deepEqual(FORBIDDEN.filter((w) => text.toLowerCase().includes(w)), []);
+    assert.doesNotMatch(text, /(?<![\w&])#[0-9a-fA-F]{3,8}(?![\w-])|\b(?:rgba?|hsla?|oklch)\(/);
+  });
+});
+
+describe('the version in the docs is the version of the kit', () => {
+  for (const file of [README, KIT_README]) {
+    test(`${file}: the tag a site pins is v${PKG.version}`, () => {
+      const pins = [...docText(file).matchAll(/github:alo-exp\/design#v(\d+\.\d+\.\d+)/g)].map((m) => m[1]);
+      assert.ok(pins.length > 0, `${file} shows no pin`);
+      assert.deepEqual(pins.filter((v) => v !== PKG.version), []);
+    });
+  }
 });

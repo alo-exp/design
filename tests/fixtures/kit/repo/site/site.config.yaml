@@ -1,0 +1,46 @@
+# Sample site for the Ālo Labs site kit tests. Every key the kit knows is used here.
+kit: 0.3.0
+name: Sample
+slug: sample
+tagline: A sample project for the site kit
+description: Sample is a made-up project that exercises every part of the site kit, from the landing page to Docs, Help, search and the build-time checks.
+stage: alpha
+version: { file: ../package.json, key: version }
+repo: https://github.com/alo-exp/sample
+branch: main
+siteDir: site
+url: https://alo-exp.github.io/sample/
+nav:
+  - { label: How it works, href: "#how" }
+  - { label: Features, href: "#features" }
+  - { label: Install, href: "#install" }
+cta: { label: Install Sample, href: "#install" }
+footer:
+  - { label: Changelog, href: https://github.com/alo-exp/sample/blob/main/CHANGELOG.md }
+  - { label: Install guide, href: https://github.com/alo-exp/sample/blob/main/INSTALL.md }
+sections:
+  - { id: docs, label: Docs, summary: "How Sample is built and why, for contributors and technical readers." }
+  - { id: help, label: Help, summary: "How to install Sample, use it day to day and fix what goes wrong." }
+externalDocs:
+  - file: docs/next/roadmap-notes.md
+    section: docs
+    slug: roadmap-notes
+    title: Roadmap notes
+    group: Plans
+    order: 50
+    summary: Notes on the next version of Sample, kept outside the site and read at build time.
+    keywords: [roadmap, plan, next version, notes]
+    notice: Plan for the next version. Not yet shipped; details may change.
+  - file: docs/next/design-notes.md
+    section: docs
+    slug: design-notes
+    title: Design notes (next version)
+    group: Plans
+    order: 51
+    summary: The design for the next version of Sample, kept outside the site and read at build time.
+    keywords: [design, architecture, decisions, plan, next version]
+    notice: Plan for the next version. Not yet shipped; details may change.
+og:
+  headline: Sample, *fast* and small
+  subline: A sample project for the site kit.
+allowedHosts: [github.com, alolabs.dev]

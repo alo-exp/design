@@ -1,6 +1,6 @@
 ---
 name: alo-design
-description: "Use when building or restyling a website, landing page, docs site, 404 page or visual for an Ālo Labs open source project, or when asked to apply the Ālo Labs design system; not for other brands."
+description: "Use when starting a new project website or docs site, or building or restyling a website, landing page, docs site, 404 page or visual for an Ālo Labs open source project, or when asked to apply the Ālo Labs design system; not for other brands."
 ---
 
 # Ālo Labs design system
@@ -16,6 +16,21 @@ Paths below are relative to the plugin root. In Claude Code that root is `${CLAU
 3. The header comment of `css/alo.css`: its contents, its load order and the project hooks.
 
 ## 2. Set up a new project
+
+### A whole site: use the site kit
+
+For a whole project website (landing page, Docs, Help, search, 404 page, social preview and a GitHub Pages deploy), do not copy files. Create the site with the site kit:
+
+```sh
+node "${CLAUDE_PLUGIN_ROOT}/kit/bin/alo-site.mjs" create site --name "<Name>" --repo https://github.com/<owner>/<repo>
+```
+
+1. It writes the sample site into the `site` folder and the Pages workflow into the repository's `.github` folder. Run `npm install` in the `site` folder.
+2. Edit only the files owned by the site: `site.config.yaml`, `landing.html` and `content/`, plus an optional `project.css` (layout only, no colours) and `project.js`. The kit supplies the layouts, the house CSS and script, the fonts and the search; never copy them in.
+3. Run `npm test`, `npm run build` and `npm run test:browser` in the `site` folder. `npx alo-site doctor` fails on drift from the kit. `npx alo-site upgrade <version>` moves the site to a newer kit.
+4. The guide is `kit/README.md`: the configuration reference, the content contract, deploying on GitHub Pages and a custom domain.
+
+### A single page, or a project without the kit
 
 Keep `css/` and `assets/` side by side. `css/alo-fonts.css` loads the fonts from ../assets/fonts/, so the layout has to match.
 
@@ -52,7 +67,7 @@ Use the classes in `css/alo.css`, and the tokens for anything else. Don't write 
 - Sections: `main > section`, `.alt` for an alternate background, `.sec-head` (the headline in 8 columns, a `.lead` in 4), `.hero`, `.hero-copy`, `.hero-visual`, `.pill`, `.hl`. `data-enter` on the hero plays the entrance through `.e` to `.e4` and `.s1` to `.s4`.
 - Content: `.rows` and `.row`, `.cards`, `.card` and `.viz`, `.frame`, `.frame-bar`, `.file`, `.seg`, `.split` (7 + 4), `.sub` (8 + 4), `.note`, `.tag` and `.tag--accent`, `.tbl`, `.facts`, `.rules`, `.checks`, `.steps`, `.controls`, `.chain`, `.cmd-list`, `.code`.
 - Footer and 404: `.site-footer` (`.site-footer--slim` for docs), `.close`, `.foot`, `.lost`, `.lost-code`.
-- Docs: `.doc`, `.doc-side`, `.doc-menu-btn`, `.doc-nav`, `.doc-group`, `.doc-toc`, `.doc-main`, `.doc-crumb`, `.prose`, `.doc-status`, `.codeblock`, `.table-scroll`, `.doc-cards`, `.doc-pager`, `.doc-edit`, `.anchor`. `.doc-search` styles a search box, but the house ships no search script, so a project supplies one.
+- Docs: `.doc`, `.doc-side`, `.doc-menu-btn`, `.doc-nav`, `.doc-group`, `.doc-toc`, `.doc-main`, `.doc-crumb`, `.prose`, `.doc-status`, `.codeblock`, `.table-scroll`, `.doc-cards`, `.doc-pager`, `.doc-edit`, `.anchor`. `.doc-search` styles the search box. The search script is `kit/client/docs.js`, which a site made with the kit gets.
 
 The house has no diagram rules. Draw a project diagram inside `.hero-visual` and style it in the project stylesheet with `var(--…)` tokens only. A `.hero-visual` with no child nodes takes its minimum height from `:empty`, and whitespace inside it stops that rule from applying.
 

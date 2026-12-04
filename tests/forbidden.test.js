@@ -50,3 +50,13 @@ test('nothing in the page CSS, scripts, templates or previews reads prefers-colo
   assert.deepEqual(hits, []);
   assert.match(read('assets/favicon.svg'), /prefers-color-scheme/, 'the favicon keeps its tab-strip exception');
 });
+
+// The site kit is shared by every Ālo Labs project: it must not carry any one project's name.
+// Assembled from pieces, so this file does not contain the word itself.
+test('the site kit and its fixtures never mention another project (kit/ and tests/fixtures/kit/, file names too)', () => {
+  const word = ['opti', 'max'].join('');
+  const files = [...walk(path.join(ROOT, 'kit')), ...walk(path.join(ROOT, 'tests', 'fixtures', 'kit'))];
+  assert.ok(files.length > 5, 'expected kit files to check');
+  const hits = files.filter((file) => [path.relative(ROOT, file), readFileSync(file, 'utf8')].some((h) => h.toLowerCase().includes(word))).map((f) => path.relative(ROOT, f));
+  assert.deepEqual(hits, []);
+});

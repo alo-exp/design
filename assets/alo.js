@@ -1,4 +1,4 @@
-// Ālo Labs house behaviour: theme toggle, header menu, docs page list and copy buttons.
+// Ālo Labs house behaviour: theme toggle, header menu, docs page list, tabs and copy buttons.
 // Generic: no project strings and no network access. Load with `defer`, after assets/theme-init.js.
 (() => {
   const root = document.documentElement;
@@ -48,6 +48,31 @@
       docMenu.setAttribute('aria-expanded', String(open));
     });
   }
+
+  // Tabs: every [role="tablist"] on the page, each group on its own (the install tabs are one). The
+  // tabs' aria-controls name their panels; Left and Right move and wrap, Home and End jump to the ends.
+  document.querySelectorAll('[role="tablist"]').forEach((list) => {
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const pick = (tab, focus) => {
+      for (const other of tabs) {
+        const on = other === tab;
+        other.setAttribute('aria-selected', String(on));
+        other.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(other.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      }
+      if (focus) tab.focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => pick(tab));
+      tab.addEventListener('keydown', (event) => {
+        const to = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+        if (to === undefined) return;
+        event.preventDefault();
+        pick(tabs[to], true);
+      });
+    });
+  });
 
   // Copy buttons: data-copy holds the text.
   document.addEventListener('click', (event) => {
