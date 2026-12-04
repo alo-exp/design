@@ -31,6 +31,15 @@ externalDocs:
     summary: Notes on the next version of Sample, kept outside the site and read at build time.
     keywords: [roadmap, plan, next version, notes]
     notice: Plan for the next version. Not yet shipped; details may change.
+  - file: docs/next/design-notes.md
+    section: docs
+    slug: design-notes
+    title: Design notes (next version)
+    group: Plans
+    order: 51
+    summary: The design for the next version of Sample, kept outside the site and read at build time.
+    keywords: [design, architecture, decisions, plan, next version]
+    notice: Plan for the next version. Not yet shipped; details may change.
 og:
   headline: Sample, *fast* and small
   subline: A sample project for the site kit.
