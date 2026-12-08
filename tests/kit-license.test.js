@@ -7,6 +7,7 @@ import path from 'node:path';
 import { describe, test } from 'node:test';
 import { ConfigError, parseConfig } from '../kit/engine/config.mjs';
 import { build } from '../kit/engine/build.mjs';
+import { unitSuite } from '../kit/suites/unit.mjs';
 import { FIXTURE_REPO, textOf } from './kit-helpers.mjs';
 
 const BASE = `kit: 0.3.0
@@ -73,3 +74,13 @@ describe('the licence on the built pages', () => {
     }
   });
 });
+
+// The shared unit suite that every site runs must accept the licence the site names, not only MIT.
+const buslSite = (() => {
+  const repo = mkdtempSync(path.join(os.tmpdir(), 'alo-kit-license-suite-'));
+  cpSync(FIXTURE_REPO, repo, { recursive: true });
+  const file = path.join(repo, 'site', 'site.config.yaml');
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/^license: MIT$/m, 'license: BUSL 1.1'));
+  return path.join(repo, 'site');
+})();
+unitSuite({ siteDir: buslSite });

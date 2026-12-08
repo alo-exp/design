@@ -186,7 +186,7 @@ export function unitSuite({ siteDir, describe = nodeTest.describe, test = nodeTe
       test('credits Ālo Labs and states the licence', () => {
         const page = textOf(index);
         assert.match(page, /By\s+Ālo Labs(?!\w)/, 'the landing page no longer credits Ālo Labs');
-        assert.match(page, /MIT licensed/, 'the landing page no longer states the licence');
+        assert.match(page, new RegExp(`${escapeRe(config.license)} licensed`), 'the landing page no longer states the licence');
         assert.ok(tags(index).some((t) => t.tag === 'a' && t.attrs.href === 'https://alolabs.dev'), 'the Ālo Labs credit does not link to https://alolabs.dev');
       });
 
