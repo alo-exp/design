@@ -13,6 +13,7 @@ repo: @@repo@@
 branch: main
 siteDir: @@siteDir@@
 @@domain@@
+@@agentBrief@@
 nav:
   - { label: How it works, href: "#how" }
   - { label: Features, href: "#features" }

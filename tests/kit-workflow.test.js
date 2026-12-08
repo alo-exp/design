@@ -44,8 +44,10 @@ describe('the Pages workflow of a site in site/', () => {
     assert.equal(workflow.jobs.deploy.if, "github.ref == 'refs/heads/main'");
     assert.equal(workflow.jobs.deploy.needs, 'build');
     assert.deepEqual(workflow.jobs.deploy.permissions, { pages: 'write', 'id-token': 'write' });
+    // A pull request may lack Pages access, so it skips the Pages lookup and builds for the configured url.
+    // Skipped, not allowed to fail: on the branch a failed lookup fails the run.
     const configure = workflow.jobs.build.steps.find((s) => s.id === 'pages');
-    assert.equal(configure['continue-on-error'], "${{ github.event_name == 'pull_request' }}");
+    assert.equal(configure.if, "github.event_name != 'pull_request'");
     assert.match(text, /SITE_URL: \$\{\{ steps\.pages\.outputs\.base_url \}\}/);
     assert.match(workflow.concurrency.group, /pages-pr-/);
     assert.equal(workflow.concurrency['cancel-in-progress'], false);
@@ -62,6 +64,17 @@ describe('the Pages workflow of a site in site/', () => {
     assert.equal(workflow.jobs.build.steps.find((s) => /upload-artifact@/.test(s.uses ?? '')).with.path, 'site/test-results/**/test-failed-*.png');
   });
 
+  test('no job or step hides a failure with continue-on-error', async () => {
+    const { workflow, text } = await site();
+    assert.doesNotMatch(text, /continue-on-error/);
+    for (const job of Object.values(workflow.jobs)) for (const step of job.steps ?? []) assert.ok(!('continue-on-error' in step), step.name);
+  });
+
+  test('JavaScript actions run on Node 24, set once for the whole workflow', async () => {
+    const { workflow } = await site();
+    assert.equal(workflow.env?.FORCE_JAVASCRIPT_ACTIONS_TO_NODE24, true);
+  });
+
   test('every action is pinned to a full commit SHA, with its tag in a comment', async () => {
     const { text, workflow } = await site();
     const uses = [...text.matchAll(/^\s+uses: (\S+)(.*)$/gm)];
@@ -75,6 +88,19 @@ describe('the Pages workflow of a site in site/', () => {
       assert.ok(job['timeout-minutes'] > 0 && job['timeout-minutes'] <= 15, 'jobs have a timeout');
       assert.equal(job.permissions && Object.values(job.permissions).includes('write'), job === workflow.jobs.deploy ? true : false, 'only the deploy job writes');
     }
+  });
+
+  test('every action is on the release that Ālo Labs repositories pin, the same one in every site', async () => {
+    const { text } = await site();
+    const pinned = Object.fromEntries([...text.matchAll(/^\s+uses: ([\w.-]+\/[\w.-]+)@([0-9a-f]{40}) # (\S+)$/gm)].map(([, a, sha, tag]) => [a, `${sha} ${tag}`]));
+    assert.deepEqual(pinned, {
+      'actions/checkout': '3d3c42e5aac5ba805825da76410c181273ba90b1 v7.0.1',
+      'actions/setup-node': '949feb2413d6458794dcd2491c4babbbce0c15c1 v7.1.0',
+      'actions/configure-pages': '45bfe0192ca1faeb007ade9deae92b16b8254a0d v6.0.0',
+      'actions/upload-artifact': 'cf430e030ddbb5b0abf93d22962f4752f3646cd9 v7.0.2',
+      'actions/upload-pages-artifact': 'fc324d3547104276b827a68afc52ff2a11cc49c9 v5.0.0',
+      'actions/deploy-pages': '368f82528645a54fb793d4d04e342629a3f51346 v5.0.1',
+    });
   });
 
   test('the checkout does not keep credentials; Node is 22', async () => {

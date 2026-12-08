@@ -20,6 +20,10 @@ export class ConfigError extends Error {
 }
 
 const STAGES = ['alpha', 'beta', 'stable'];
+// Where AGENTS.md and CLAUDE.md go: the repository root (the default), or the site folder for a repository whose
+// root already holds its own AGENTS.md or CLAUDE.md.
+export const AGENT_BRIEF_PLACES = ['root', 'site'];
+const LICENSE = /^[A-Za-z0-9][A-Za-z0-9 .+-]*$/;
 // Section ids that would collide with files the build writes.
 const RESERVED_IDS = ['assets', 'fonts'];
 const DEFAULT_HOSTS = ['github.com', 'alolabs.dev'];
@@ -29,7 +33,7 @@ const HOST = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9]
 const COLOUR_WORD = /accent|colou?r|palette|theme|token|brand/i;
 
 export const TOP_KEYS = ['kit', 'name', 'slug', 'tagline', 'description', 'stage', 'version', 'repo', 'branch', 'siteDir', 'url', 'domain',
-  'nav', 'cta', 'footer', 'sections', 'externalDocs', 'og', 'allowedHosts'];
+  'agentBrief', 'license', 'nav', 'cta', 'footer', 'sections', 'externalDocs', 'og', 'allowedHosts'];
 const REQUIRED = ['kit', 'name', 'slug', 'tagline', 'description', 'stage', 'version', 'repo'];
 
 const isMap = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -78,6 +82,8 @@ export function validateConfig(raw, { dir }) {
   out.tagline = str('tagline');
   out.description = str('description');
   out.stage = str('stage', { pattern: new RegExp(`^(${STAGES.join('|')})$`), hint: `must be one of ${STAGES.join(', ')}` });
+  out.agentBrief = str('agentBrief', { pattern: new RegExp(`^(${AGENT_BRIEF_PLACES.join('|')})$`), hint: `must be one of ${AGENT_BRIEF_PLACES.join(', ')}` }) ?? 'root';
+  out.license = str('license', { pattern: LICENSE, hint: 'must be a licence name such as MIT or BUSL 1.1 (letters, digits, spaces, dots, plus signs and hyphens)', max: 40 }) ?? 'MIT';
 
   // Version: a literal, or the file and key that hold it.
   if ('version' in raw && raw.version !== null) {
@@ -274,4 +280,9 @@ export function loadConfig(siteDir) {
 // The repository root that holds the site folder: external doc sources are read from it.
 export function repoRootOf(config) {
   return config.siteDir === '.' ? config.dir : path.resolve(config.dir, ...config.siteDir.split('/').map(() => '..'));
+}
+
+// The folder that holds AGENTS.md and CLAUDE.md: the repository root, or the site folder with `agentBrief: site`.
+export function briefDirOf(config) {
+  return config.agentBrief === 'site' ? config.dir : repoRootOf(config);
 }

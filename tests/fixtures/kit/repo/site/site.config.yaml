@@ -1,5 +1,5 @@
 # Sample site for the Ālo Labs site kit tests. Every key the kit knows is used here.
-kit: 0.3.1
+kit: 0.3.2
 name: Sample
 slug: sample
 tagline: A sample project for the site kit
@@ -9,6 +9,8 @@ version: { file: ../package.json, key: version }
 repo: https://github.com/alo-exp/sample
 branch: main
 siteDir: site
+agentBrief: root
+license: MIT
 url: https://alo-exp.github.io/sample/
 nav:
   - { label: How it works, href: "#how" }
