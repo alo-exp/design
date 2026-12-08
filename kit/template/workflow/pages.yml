@@ -16,6 +16,10 @@ on:
 permissions:
   contents: read
 
+# JavaScript actions run on Node 24 ahead of GitHub's own switch.
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 # Production runs are serialized. Each pull request gets its own group so it
 # never queues behind, or holds up, a deployment.
 concurrency:
@@ -43,9 +47,10 @@ jobs:
           cache-dependency-path: @@lockfile@@
       - name: Read Pages configuration
         id: pages
-        # A pull request may lack Pages access. The build then falls back to
-        # the url in site.config.yaml because SITE_URL is empty.
-        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        # A pull request may lack Pages access, so it skips this step and the
+        # build falls back to the url in site.config.yaml (SITE_URL is empty).
+        # On the branch a failed lookup fails the run rather than being hidden.
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: Install locked dependencies
         run: npm ci

@@ -166,7 +166,7 @@ The build makes one hashed stylesheet (fonts, house tokens, house CSS, then `pro
 
 The workflow at `.github/workflows/pages.yml` is rendered from the configuration. It runs on pushes to the branch and on pull requests that touch the site folder, any `externalDocs` source folder, the version file, `AGENTS.md` (when it is at the root) or the workflow itself. Pull requests build and test but never deploy; only the branch deploys.
 
-The build job runs `npm ci`, `npm test`, `npm run build` with `SITE_URL` set by `actions/configure-pages` (so the build knows the real address, including a custom domain), installs Chromium, runs `npm run test:browser` and uploads `dist`. A failed browser run keeps its screenshots for a day. Every action is pinned to a commit.
+The build job runs `npm ci`, `npm test`, `npm run build` with `SITE_URL` set by `actions/configure-pages` (so the build knows the real address, including a custom domain; a pull request skips that lookup, because it may lack Pages access, and builds for the configured `url`), installs Chromium, runs `npm run test:browser` and uploads `dist`. A failed browser run keeps its screenshots for a day. Every action is pinned to a commit, JavaScript actions run on Node 24 (`FORCE_JAVASCRIPT_ACTIONS_TO_NODE24`), and no step is allowed to fail quietly with `continue-on-error`.
 
 For this to work:
 

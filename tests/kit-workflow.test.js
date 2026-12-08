@@ -44,8 +44,10 @@ describe('the Pages workflow of a site in site/', () => {
     assert.equal(workflow.jobs.deploy.if, "github.ref == 'refs/heads/main'");
     assert.equal(workflow.jobs.deploy.needs, 'build');
     assert.deepEqual(workflow.jobs.deploy.permissions, { pages: 'write', 'id-token': 'write' });
+    // A pull request may lack Pages access, so it skips the Pages lookup and builds for the configured url.
+    // Skipped, not allowed to fail: on the branch a failed lookup fails the run.
     const configure = workflow.jobs.build.steps.find((s) => s.id === 'pages');
-    assert.equal(configure['continue-on-error'], "${{ github.event_name == 'pull_request' }}");
+    assert.equal(configure.if, "github.event_name != 'pull_request'");
     assert.match(text, /SITE_URL: \$\{\{ steps\.pages\.outputs\.base_url \}\}/);
     assert.match(workflow.concurrency.group, /pages-pr-/);
     assert.equal(workflow.concurrency['cancel-in-progress'], false);
@@ -60,6 +62,17 @@ describe('the Pages workflow of a site in site/', () => {
     assert.equal(upload.with.path, 'site/dist');
     assert.equal(workflow.jobs.build.steps.find((s) => /setup-node/.test(s.uses ?? '')).with['cache-dependency-path'], 'site/package-lock.json');
     assert.equal(workflow.jobs.build.steps.find((s) => /upload-artifact@/.test(s.uses ?? '')).with.path, 'site/test-results/**/test-failed-*.png');
+  });
+
+  test('no job or step hides a failure with continue-on-error', async () => {
+    const { workflow, text } = await site();
+    assert.doesNotMatch(text, /continue-on-error/);
+    for (const job of Object.values(workflow.jobs)) for (const step of job.steps ?? []) assert.ok(!('continue-on-error' in step), step.name);
+  });
+
+  test('JavaScript actions run on Node 24, set once for the whole workflow', async () => {
+    const { workflow } = await site();
+    assert.equal(workflow.env?.FORCE_JAVASCRIPT_ACTIONS_TO_NODE24, true);
   });
 
   test('every action is pinned to a full commit SHA, with its tag in a comment', async () => {
