@@ -23,8 +23,8 @@ describe('theme files', () => {
     assert.deepEqual(lrest, drest, 'everything outside `colors` must be identical');
     assert.deepEqual(Object.keys(lc).sort(), Object.keys(dc).sort());
     const same = Object.keys(lc).filter((k) => lc[k] === dc[k]);
-    assert.deepEqual(same, ['accent-fill', 'on-accent'],
-      'only the house accent fill and its near-black ink are shared by both themes; every other colour is restated');
+    assert.deepEqual(same, ['accent-fill', 'on-accent', 'on-accent-large'],
+      'only the house accent fill and its white ink are shared by both themes; every other colour is restated');
   });
 
   test('colour tokens are exactly the shipped set, all opaque 6-digit hex', () => {
@@ -59,11 +59,11 @@ describe('theme files', () => {
   });
 });
 
-describe('house accent: hot pink #F72585 in five tokens per theme', () => {
+describe('house accent: magenta #B5179E in five tokens per theme', () => {
   // accent-soft is the opaque composite of its rgba over the page background.
   const WANT = {
-    light: { 'accent-fill': '#f72585', 'on-accent': '#1a0610', 'on-accent-large': '#1a0610', accent: '#bc0261', 'accent-soft': '#f6dee5' },
-    dark: { 'accent-fill': '#f72585', 'on-accent': '#1a0610', 'on-accent-large': '#ffffff', accent: '#ff689e', 'accent-soft': '#2a0f1d' },
+    light: { 'accent-fill': '#b5179e', 'on-accent': '#ffffff', 'on-accent-large': '#ffffff', accent: '#b5179e', 'accent-soft': '#f1e5eb' },
+    dark: { 'accent-fill': '#b5179e', 'on-accent': '#ffffff', 'on-accent-large': '#ffffff', accent: '#cf68c0', 'accent-soft': '#210d21' },
   };
   for (const [theme, fm] of [['light', light], ['dark', dark]]) {
     test(`${theme}: the accent colours are the house accent values`, () => {
@@ -73,8 +73,8 @@ describe('house accent: hot pink #F72585 in five tokens per theme', () => {
   }
   test('the translucent accent tint is the reference rgba in each theme', () => {
     const e = JSON.parse(read('tokens', 'extensions.json'));
-    assert.equal(e.rgba.light['accent-soft'], 'rgba(247,37,133,.11)');
-    assert.equal(e.rgba.dark['accent-soft'], 'rgba(247,37,133,.13)');
+    assert.equal(e.rgba.light['accent-soft'], 'rgba(181,23,158,.07)');
+    assert.equal(e.rgba.dark['accent-soft'], 'rgba(181,23,158,.13)');
   });
 });
 

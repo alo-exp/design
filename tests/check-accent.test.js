@@ -10,10 +10,10 @@ import * as checkAccent from '../scripts/check-accent.mjs';
 const SCRIPT = path.join(ROOT, 'scripts', 'check-accent.mjs');
 const run = (args = []) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8' });
 
-// The house accent (hot pink #F72585) as the checker reads it from a JSON file: five tokens per theme.
+// The house accent (magenta #B5179E) as the checker reads it from a JSON file: five tokens per theme.
 const REFERENCE = {
-  light: { 'accent-fill': '#F72585', 'on-accent': '#1A0610', 'on-accent-large': '#1A0610', accent: '#BC0261', 'accent-soft': 'rgba(247,37,133,.11)' },
-  dark: { 'accent-fill': '#F72585', 'on-accent': '#1A0610', 'on-accent-large': '#FFFFFF', accent: '#FF689E', 'accent-soft': 'rgba(247,37,133,.13)' },
+  light: { 'accent-fill': '#B5179E', 'on-accent': '#FFFFFF', 'on-accent-large': '#FFFFFF', accent: '#B5179E', 'accent-soft': 'rgba(181,23,158,.07)' },
+  dark: { 'accent-fill': '#B5179E', 'on-accent': '#FFFFFF', 'on-accent-large': '#FFFFFF', accent: '#CF68C0', 'accent-soft': 'rgba(181,23,158,.13)' },
 };
 const withFile = (json) => {
   const f = path.join(mkdtempSync(path.join(tmpdir(), 'alo-accent-')), 'accent.json');
@@ -40,7 +40,7 @@ describe('scripts/check-accent.mjs', () => {
 
   test('fails with a clear message when on-accent on accent-fill is under 4.5:1', () => {
     const bad = structuredClone(REFERENCE);
-    bad.light['on-accent'] = '#EEEEEE';
+    bad.light['on-accent'] = '#1A0610'; // near-black ink is 3.32:1 on the magenta fill
     const r = run([withFile(bad)]);
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, /light/);
@@ -50,7 +50,7 @@ describe('scripts/check-accent.mjs', () => {
 
   test('fails when on-accent-large on accent-fill is under 3:1 (the large-text rule)', () => {
     const bad = structuredClone(REFERENCE);
-    bad.dark['on-accent-large'] = '#FFC2DD'; // 2.52:1 on the accent fill
+    bad.dark['on-accent-large'] = '#DD8FD0'; // 2.49:1 on the accent fill
     const r = run([withFile(bad)]);
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, /dark: on-accent-large on accent-fill/);
@@ -67,7 +67,7 @@ describe('scripts/check-accent.mjs', () => {
 
   test('fails when accent text is under 4.5:1 on a surface', () => {
     const bad = structuredClone(REFERENCE);
-    bad.light.accent = '#FF689E'; // the dark-theme text accent is too pale on warm paper
+    bad.light.accent = '#CF68C0'; // the dark-theme text accent is too pale on warm paper
     const r = run([withFile(bad)]);
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, /accent on background/);

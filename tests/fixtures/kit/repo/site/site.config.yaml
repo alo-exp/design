@@ -1,5 +1,5 @@
 # Sample site for the Ālo Labs site kit tests. Every key the kit knows is used here.
-kit: 0.3.2
+kit: 0.4.0
 name: Sample
 slug: sample
 tagline: A sample project for the site kit

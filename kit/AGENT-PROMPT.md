@@ -30,7 +30,7 @@ Add `--tagline`, `--description` and, for a custom domain, `--domain` when you k
 
 Then, inside the site folder (`site/` by default):
 
-1. `npm install`. The `package.json` pins `alo-design` as `github:alo-exp/design#v0.3.2`; commit the `package-lock.json` it writes, because the workflow runs `npm ci`.
+1. `npm install`. The `package.json` pins `alo-design` as `github:alo-exp/design#v0.4.0`; commit the `package-lock.json` it writes, because the workflow runs `npm ci`.
 2. `npx playwright install chromium`, once, for the browser tests and the social preview.
 
 The rule that keeps every site consistent: **never copy a house file into the site.** The layouts, the header and footer, the house CSS and script, the fonts, the favicon and the search script come from the kit at build time. If the site seems to need a change to one of them, the change belongs in `alo-design`, not in the site: tell the owner.

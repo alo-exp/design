@@ -188,10 +188,10 @@ for (const [url, { main, inline }] of Object.entries(TARGETS)) {
 }
 
 // The accent, read from the computed styles. The headline highlight is large display text, so it carries
-// on-accent-large: near-black in light, white in dark. The selection and the small text on accent-fill keep on-accent.
+// on-accent-large: white in both themes. The selection and the small text on accent-fill keep on-accent.
 const ACCENT = {
-  light: { fill: 'rgb(247, 37, 133)', ink: 'rgb(26, 6, 16)', highlight: 'rgb(26, 6, 16)' },
-  dark: { fill: 'rgb(247, 37, 133)', ink: 'rgb(26, 6, 16)', highlight: 'rgb(255, 255, 255)' },
+  light: { fill: 'rgb(181, 23, 158)', ink: 'rgb(255, 255, 255)', highlight: 'rgb(255, 255, 255)' },
+  dark: { fill: 'rgb(181, 23, 158)', ink: 'rgb(255, 255, 255)', highlight: 'rgb(255, 255, 255)' },
 };
 const setTheme = async (page, theme) => {
   if (theme !== 'dark') return;
