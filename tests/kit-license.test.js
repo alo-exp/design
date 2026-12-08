@@ -50,7 +50,7 @@ describe('license in site.config.yaml', () => {
   });
 
   test('rejects an empty, long, non-text or markup value', () => {
-    for (const bad of ['""', '42', '[MIT]', `"${'x'.repeat(41)}"`, '"MIT <b>"', '"MIT & co"']) {
+    for (const bad of ['""', '42', '[MIT]', 'MIT_2', `"${'x'.repeat(41)}"`, '"MIT <b>"', '"MIT & co"']) {
       const errors = errorsOf(`${BASE}license: ${bad}\n`);
       assert.equal(errors.length, 1, `${bad}: ${errors.join('; ')}`);
       assert.match(errors[0], /license: /);

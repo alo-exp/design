@@ -90,6 +90,19 @@ describe('the Pages workflow of a site in site/', () => {
     }
   });
 
+  test('every action is on the release that Ālo Labs repositories pin, the same one in every site', async () => {
+    const { text } = await site();
+    const pinned = Object.fromEntries([...text.matchAll(/^\s+uses: ([\w.-]+\/[\w.-]+)@([0-9a-f]{40}) # (\S+)$/gm)].map(([, a, sha, tag]) => [a, `${sha} ${tag}`]));
+    assert.deepEqual(pinned, {
+      'actions/checkout': '3d3c42e5aac5ba805825da76410c181273ba90b1 v7.0.1',
+      'actions/setup-node': '949feb2413d6458794dcd2491c4babbbce0c15c1 v7.1.0',
+      'actions/configure-pages': '45bfe0192ca1faeb007ade9deae92b16b8254a0d v6.0.0',
+      'actions/upload-artifact': 'cf430e030ddbb5b0abf93d22962f4752f3646cd9 v7.0.2',
+      'actions/upload-pages-artifact': 'fc324d3547104276b827a68afc52ff2a11cc49c9 v5.0.0',
+      'actions/deploy-pages': '368f82528645a54fb793d4d04e342629a3f51346 v5.0.1',
+    });
+  });
+
   test('the checkout does not keep credentials; Node is 22', async () => {
     const { workflow } = await site();
     assert.equal(workflow.jobs.build.steps.find((s) => /checkout/.test(s.uses ?? '')).with['persist-credentials'], false);

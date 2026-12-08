@@ -23,7 +23,7 @@ const STAGES = ['alpha', 'beta', 'stable'];
 // Where AGENTS.md and CLAUDE.md go: the repository root (the default), or the site folder for a repository whose
 // root already holds its own AGENTS.md or CLAUDE.md.
 export const AGENT_BRIEF_PLACES = ['root', 'site'];
-const LICENSE = /^[A-Za-z0-9][\w .+-]*$/;
+const LICENSE = /^[A-Za-z0-9][A-Za-z0-9 .+-]*$/;
 // Section ids that would collide with files the build writes.
 const RESERVED_IDS = ['assets', 'fonts'];
 const DEFAULT_HOSTS = ['github.com', 'alolabs.dev'];
