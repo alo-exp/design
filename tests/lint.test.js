@@ -2,20 +2,12 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { FILES, lint } from './helpers.mjs';
 
-// The dark file reports exactly one warning, and it is expected. The highlight is display text (42 to 76px), so
-// WCAG's large-text minimum of 3:1 applies, and scripts/check-accent.mjs enforces it (on-accent-large on accent-fill
-// is 3.78:1 in dark, which passes 3:1). The linter's contrast-ratio rule applies 4.5:1 to every component pair and does
-// not model text size, so it reports this one pair. The match is exact: any other warning, and any error, still fails.
-const DARK_LARGE_TEXT_WARNING = {
-  severity: 'warning',
-  path: 'components.highlight',
-  rule: 'contrast-ratio',
-  message: 'textColor (#ffffff) on backgroundColor (#f72585) has contrast ratio 3.78:1, below WCAG AA minimum of 4.5:1.',
-};
-
+// Both files lint clean. With the magenta house accent (#B5179E), white text on accent-fill is 5.86:1, so the headline
+// highlight passes the linter's flat 4.5:1 in both themes (it used to warn in dark under the old hot-pink fill). The
+// match is exact: any warning or error fails.
 const CASES = [
   { theme: 'light', file: FILES.light, expected: [], what: 'has zero errors and zero warnings' },
-  { theme: 'dark', file: FILES.dark, expected: [DARK_LARGE_TEXT_WARNING], what: 'has zero errors and only the one expected large-text warning' },
+  { theme: 'dark', file: FILES.dark, expected: [], what: 'has zero errors and zero warnings' },
 ];
 
 describe('designmd lint', () => {

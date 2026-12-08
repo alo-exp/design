@@ -117,55 +117,55 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.969,
-          0.145,
-          0.522
+          0.71,
+          0.09,
+          0.62
         ],
-        "hex": "#f72585"
+        "hex": "#b5179e"
       }
     },
     "on-accent": {
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.102,
-          0.024,
-          0.063
+          1,
+          1,
+          1
         ],
-        "hex": "#1a0610"
+        "hex": "#ffffff"
       }
     },
     "on-accent-large": {
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.102,
-          0.024,
-          0.063
+          1,
+          1,
+          1
         ],
-        "hex": "#1a0610"
+        "hex": "#ffffff"
       }
     },
     "accent": {
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.737,
-          0.008,
-          0.38
+          0.71,
+          0.09,
+          0.62
         ],
-        "hex": "#bc0261"
+        "hex": "#b5179e"
       }
     },
     "accent-soft": {
       "$value": {
         "colorSpace": "srgb",
         "components": [
-          0.965,
-          0.871,
-          0.898
+          0.945,
+          0.898,
+          0.922
         ],
-        "hex": "#f6dee5"
+        "hex": "#f1e5eb"
       }
     }
   },

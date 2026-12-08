@@ -164,13 +164,13 @@ describe('the prose matches the code', () => {
   }
 
   for (const file of DESIGNS) {
-    test(`${file}: five accent tokens, the 3:1 large-text rule, and the highlight near-black in light, white in dark`, () => {
+    test(`${file}: five accent tokens, the 3:1 large-text rule, and the highlight white in both themes`, () => {
       const t = docText(file);
       assert.doesNotMatch(t, new RegExp(['four', 'accent tokens'].join(' ')));
       assert.match(t, /five accent tokens/);
       assert.match(t, /on-accent-large/);
       assert.match(t, /3:1/);
-      assert.match(t, /near-black in light, white in dark/);
+      assert.match(t, /white in both themes/);
     });
   }
 
@@ -185,8 +185,8 @@ describe('the prose matches the code', () => {
     const block = docText(README).match(/```json\n([\s\S]*?)\n```/);
     assert.ok(block, 'README has no JSON example');
     assert.deepEqual(JSON.parse(block[1]), {
-      light: { 'accent-fill': '#F72585', 'on-accent': '#1A0610', 'on-accent-large': '#1A0610', accent: '#BC0261', 'accent-soft': 'rgba(247,37,133,.11)' },
-      dark: { 'accent-fill': '#F72585', 'on-accent': '#1A0610', 'on-accent-large': '#FFFFFF', accent: '#FF689E', 'accent-soft': 'rgba(247,37,133,.13)' },
+      light: { 'accent-fill': '#B5179E', 'on-accent': '#FFFFFF', 'on-accent-large': '#FFFFFF', accent: '#B5179E', 'accent-soft': 'rgba(181,23,158,.07)' },
+      dark: { 'accent-fill': '#B5179E', 'on-accent': '#FFFFFF', 'on-accent-large': '#FFFFFF', accent: '#CF68C0', 'accent-soft': 'rgba(181,23,158,.13)' },
     });
   });
 
@@ -245,7 +245,7 @@ describe('the site kit is named in the written docs', () => {
 
   test(`${README}: a table row for kit/, a "Start a site" quick start, and upgrade and doctor`, () => {
     const text = docText(README);
-    for (const needle of ['| `kit/` |', '## Start a site', 'alo-site create', 'alo-site upgrade', 'alo-site doctor', 'kit/README.md', 'site.config.yaml', 'v0.3.2', 'AGENTS.md']) {
+    for (const needle of ['| `kit/` |', '## Start a site', 'alo-site create', 'alo-site upgrade', 'alo-site doctor', 'kit/README.md', 'site.config.yaml', 'v0.4.0', 'AGENTS.md']) {
       assert.ok(text.includes(needle), `README lacks "${needle}"`);
     }
     assert.ok(text.indexOf('## Start a site') > -1 && text.indexOf('## Start a site') < text.indexOf('## Quick start for a single page'), 'the kit comes before the single-page quick start');

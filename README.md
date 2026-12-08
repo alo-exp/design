@@ -62,7 +62,7 @@ node "${CLAUDE_PLUGIN_ROOT}/kit/bin/alo-site.mjs" create site --name "Sample" --
 cd site && npm install
 ```
 
-`alo-site create` is the command; from a checkout of this repository, run `node kit/bin/alo-site.mjs create ...` instead. Then edit `site.config.yaml`, `landing.html` and `content/`, draw the social preview with `npx alo-site og` inside the site folder, and run its `npm test`, `npm run build` and `npm run test:browser`. `alo-site create` also writes `AGENTS.md`, the brief that coding agents follow to build the site, and `CLAUDE.md`, which imports it. The site's `package.json` pins `alo-design` as `github:alo-exp/design#v0.3.2`, so that tag has to exist.
+`alo-site create` is the command; from a checkout of this repository, run `node kit/bin/alo-site.mjs create ...` instead. Then edit `site.config.yaml`, `landing.html` and `content/`, draw the social preview with `npx alo-site og` inside the site folder, and run its `npm test`, `npm run build` and `npm run test:browser`. `alo-site create` also writes `AGENTS.md`, the brief that coding agents follow to build the site, and `CLAUDE.md`, which imports it. The site's `package.json` pins `alo-design` as `github:alo-exp/design#v0.4.0`, so that tag has to exist.
 
 To move a site to a newer kit run `npx alo-site upgrade <version>`, then `npm install`, then the same command again. `npx alo-site doctor` (also part of the site's `npm test`) fails when a managed file differs from the kit's, the site holds a copy of a house file, `project.css` has a colour or redefines a house token, or the kit version differs. The guide, `kit/README.md`, has the configuration reference, the content contract, deploying on GitHub Pages and a custom domain. To have a coding agent build the site, give it `kit/AGENT-PROMPT.md`, a step-by-step brief from reading the house style to shipping.
 
@@ -79,12 +79,12 @@ The skill has the full steps and the hard rules. Claude uses it when a request t
 
 The accent is one fixed house token set, shared by every project like the neutrals: `--accent-fill`, `--on-accent`, `--on-accent-large`, `--accent` and `--accent-soft`, each with a light and a dark value. A project uses it unchanged, and the favicon's accent fill is the same house value.
 
-The checker verifies the pairs of the house accent before a change to it ships. It reads the five tokens for each theme from a JSON file. This is the shape, with the house accent values (hot pink `#F72585`):
+The checker verifies the pairs of the house accent before a change to it ships. It reads the five tokens for each theme from a JSON file. This is the shape, with the house accent values (magenta `#B5179E`):
 
 ```json
 {
-  "light": { "accent-fill": "#F72585", "on-accent": "#1A0610", "on-accent-large": "#1A0610", "accent": "#BC0261", "accent-soft": "rgba(247,37,133,.11)" },
-  "dark": { "accent-fill": "#F72585", "on-accent": "#1A0610", "on-accent-large": "#FFFFFF", "accent": "#FF689E", "accent-soft": "rgba(247,37,133,.13)" }
+  "light": { "accent-fill": "#B5179E", "on-accent": "#FFFFFF", "on-accent-large": "#FFFFFF", "accent": "#B5179E", "accent-soft": "rgba(181,23,158,.07)" },
+  "dark": { "accent-fill": "#B5179E", "on-accent": "#FFFFFF", "on-accent-large": "#FFFFFF", "accent": "#CF68C0", "accent-soft": "rgba(181,23,158,.13)" }
 }
 ```
 

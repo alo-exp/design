@@ -1,6 +1,6 @@
 {
   "name": "alo-design",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "The Ālo Labs design system (house style \"Quiet dark\") as a DESIGN.md: light and dark themes, tokens, and checks that keep the house accent accessible.",
   "author": { "name": "Ālo Labs", "url": "https://alolabs.dev" },
   "license": "MIT",

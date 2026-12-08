@@ -42,7 +42,7 @@ It writes the sample site into `<dir>`, and three files at the repository root, 
 
 Then:
 
-1. `cd site && npm install`. This fetches `alo-design` at the tag `github:alo-exp/design#v0.3.2` that `package.json` pins, so that tag has to exist on GitHub. Commit the `package-lock.json` it writes; the workflow runs `npm ci`.
+1. `cd site && npm install`. This fetches `alo-design` at the tag `github:alo-exp/design#v0.4.0` that `package.json` pins, so that tag has to exist on GitHub. Commit the `package-lock.json` it writes; the workflow runs `npm ci`.
 2. Edit `site.config.yaml`, `landing.html` and `content/`.
 3. Run `npm run og` to draw `og.png` from your name and headline. The scaffold ships a placeholder so the first build works.
 4. Run `npm test`, `npm run build` and `npm run test:browser`. The first time, `npx playwright install chromium`.
@@ -83,7 +83,7 @@ The accent is the house accent, the same in every project. The configuration has
 `site.config.yaml` is validated when it is read. An unknown key is an error, every problem is listed at once, and each message names the key. This is every key:
 
 ```yaml
-kit: 0.3.2                  # the kit version the site is on
+kit: 0.4.0                  # the kit version the site is on
 name: Sample
 slug: sample                # theme key "sample-theme"
 tagline: A sample project
@@ -171,7 +171,7 @@ The build job runs `npm ci`, `npm test`, `npm run build` with `SITE_URL` set by 
 For this to work:
 
 1. Commit `package-lock.json`, because the workflow runs `npm ci`.
-2. The repository must be reachable for `github:alo-exp/design#v0.3.2` to install: public, or with a token. The tag in `package.json` must exist.
+2. The repository must be reachable for `github:alo-exp/design#v0.4.0` to install: public, or with a token. The tag in `package.json` must exist.
 3. In Settings > Pages choose "GitHub Actions" as the source.
 
 ## Custom domain
@@ -181,9 +181,9 @@ Set `domain: docs.example.org` in `site.config.yaml`. The build writes `CNAME`, 
 ## Upgrade
 
 ```sh
-npx alo-site upgrade 0.3.2
+npx alo-site upgrade 0.4.0
 npm install
-npx alo-site upgrade 0.3.2
+npx alo-site upgrade 0.4.0
 npm test && npm run build && npm run test:browser
 ```
 

@@ -39,12 +39,12 @@ describe('generated files', () => {
     const block = (re) => Object.fromEntries([...css.match(re)[1].matchAll(/(--[\w-]+):([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
     const accent = (b) => Object.fromEntries(Object.entries(b).filter(([k]) => /^--(accent|on-accent)/.test(k)));
     assert.deepEqual(accent(block(/:root\{([^}]*)\}/)), {
-      '--accent-fill': '#F72585', '--on-accent': '#1A0610', '--on-accent-large': '#1A0610', '--accent': '#BC0261',
-      '--accent-soft': 'rgba(247,37,133,.11)',
+      '--accent-fill': '#B5179E', '--on-accent': '#FFFFFF', '--on-accent-large': '#FFFFFF', '--accent': '#B5179E',
+      '--accent-soft': 'rgba(181,23,158,.07)',
     });
     assert.deepEqual(accent(block(/:root\[data-theme="dark"\]\{([^}]*)\}/)), {
-      '--accent-fill': '#F72585', '--on-accent': '#1A0610', '--on-accent-large': '#FFFFFF', '--accent': '#FF689E',
-      '--accent-soft': 'rgba(247,37,133,.13)',
+      '--accent-fill': '#B5179E', '--on-accent': '#FFFFFF', '--on-accent-large': '#FFFFFF', '--accent': '#CF68C0',
+      '--accent-soft': 'rgba(181,23,158,.13)',
     });
   });
 

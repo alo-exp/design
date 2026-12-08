@@ -35,7 +35,8 @@ async function pixels(file, points) {
       ctx.drawImage(img, 0, 0);
       const all = ctx.getImageData(0, 0, img.width, img.height).data;
       let accent = 0;
-      for (let i = 0; i < all.length; i += 4) if (all[i] > 200 && all[i + 1] < 90 && all[i + 2] > 90 && all[i + 2] < 190) accent += 1;
+      // the house accent fill, magenta #B5179E (181, 23, 158)
+      for (let i = 0; i < all.length; i += 4) if (all[i] > 150 && all[i] < 215 && all[i + 1] < 70 && all[i + 2] > 120 && all[i + 2] < 200) accent += 1;
       return { corners: points.map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data.slice(0, 3)]), accent };
     }, { data, points });
   } finally { await browser.close(); }

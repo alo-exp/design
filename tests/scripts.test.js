@@ -57,7 +57,7 @@ describe('generic scripts and favicon', () => {
     const svg = read('assets', 'favicon.svg');
     const NEUTRALS = new Set(['#16171a', '#f1f1ee']);
     const accents = [...new Set([...svg.matchAll(/#[0-9a-fA-F]{6}\b/g)].map((m) => m[0].toLowerCase()))].filter((h) => !NEUTRALS.has(h));
-    assert.deepEqual(accents, ['#f72585'], 'the only non-neutral colour is the house accent fill, hot pink #F72585');
+    assert.deepEqual(accents, ['#b5179e'], 'the only non-neutral colour is the house accent fill, magenta #B5179E');
     assert.doesNotMatch(svg, /PROJECT:/, 'the favicon names no per-project value');
     assert.match(svg, /<!--[\s\S]*house accent[\s\S]*every[\s\S]*-->/i, 'the comment says the house accent is the same in every project');
   });
