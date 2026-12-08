@@ -1,25 +1,26 @@
 // alo-site create and alo-site upgrade, and the rendering of the files the kit manages.
 //
-//   scaffold({ dir, name, repo, slug, tagline, description, domain, siteDir }) -> Promise<{ dir, root, files, config }>
+//   scaffold({ dir, name, repo, slug, tagline, description, domain, siteDir, agentBrief }) -> Promise<{ dir, root, files, config }>
 //   managedFiles(config) -> [{ file, label, content }]   the files `alo-site doctor` holds to the kit's rendering
 //   create({ args, cwd }) / upgrade({ args, cwd }) -> Promise<exit code>
 //
 // The scaffold source is kit/template/: a minimal sample site. Its files hold @@key@@ where the answers
 // go (the build's own {{key}} values in landing.html are left alone). Four files are managed: the
 // Playwright config, content/CONTRACT.md, the Pages workflow and AGENTS.md (the agent brief: kit/AGENT-PROMPT.md
-// under a notice). The workflow and AGENTS.md belong at the repository root. CLAUDE.md is written beside them
-// once, imports AGENTS.md, and is the team's file after that. Nothing here runs git, creates a repository,
+// under a notice). The workflow belongs at the repository root, and so does AGENTS.md unless the site says
+// `agentBrief: site`, which keeps it in the site folder. CLAUDE.md is written beside AGENTS.md once, imports it,
+// and is the team's file after that. Nothing here runs git, creates a repository,
 // enables Pages or runs npm: the host does those.
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { parse as parseYaml } from 'yaml';
-import { CONFIG_FILE, ConfigError, KIT_ROOT, KIT_VERSION, loadConfig, parseConfig, repoRootOf } from './config.mjs';
+import { AGENT_BRIEF_PLACES, CONFIG_FILE, ConfigError, KIT_ROOT, KIT_VERSION, briefDirOf, loadConfig, parseConfig, repoRootOf } from './config.mjs';
 
 export const TEMPLATE_DIR = path.join(KIT_ROOT, 'kit', 'template');
 export const WORKFLOW_PATH = '.github/workflows/pages.yml';
-// The agent brief at the repository root, beside the workflow. CLAUDE.md imports it for Claude Code.
+// The agent brief, in the folder briefDirOf() names: the repository root by default. CLAUDE.md, beside it, imports it for Claude Code.
 export const AGENTS_PATH = 'AGENTS.md';
 export const CLAUDE_PATH = 'CLAUDE.md';
 const PROMPT_FILE = path.join(KIT_ROOT, 'kit', 'AGENT-PROMPT.md');
@@ -70,7 +71,9 @@ function workflowValues(config) {
     }
     const version = versionFileOf(config);
     if (version) watched.push(version);
-    watched.push(AGENTS_PATH, WORKFLOW_PATH);
+    // A brief in the site folder is already watched through it.
+    if (config.agentBrief !== 'site') watched.push(AGENTS_PATH);
+    watched.push(WORKFLOW_PATH);
   }
   return {
     workflowName: json(`Deploy ${config.name} website`),
@@ -104,12 +107,15 @@ function agentsNote(config) {
   const where = config.siteDir === '.'
     ? 'This repository is the site: the folder that holds `site.config.yaml` is the repository root. Run the commands of this file there.'
     : `The site is in \`${config.siteDir}/\`, the folder that holds \`site.config.yaml\`. Run the commands of this file there.`;
+  const beside = config.agentBrief === 'site' && config.siteDir !== '.'
+    ? 'This file and `CLAUDE.md`, which imports it for Claude Code, are in the site folder (the site says `agentBrief: site`, so the repository keeps its own `AGENTS.md` and `CLAUDE.md` at the root); `.github/workflows/pages.yml`, the Pages deploy, is at the repository root.'
+    : '`alo-site create` also wrote `CLAUDE.md`, which imports this file for Claude Code, and `.github/workflows/pages.yml`, the Pages deploy, both at the repository root.';
   return [
     '## About this copy',
     '',
     `${where} \`alo-site create\` has already run, so skip its command in "Create the site"; the steps after it still apply. Do not run it again: it refuses a folder that is not empty.`,
     '',
-    '`alo-site create` also wrote `CLAUDE.md`, which imports this file for Claude Code, and `.github/workflows/pages.yml`, the Pages deploy, both at the repository root. The kit manages this file and the workflow. `CLAUDE.md` is yours: add your notes below its `@AGENTS.md` line.',
+    `${beside} The kit manages this file and the workflow. \`CLAUDE.md\` is yours: add your notes below its \`@AGENTS.md\` line.`,
     '',
     `In this file \`\${CLAUDE_PLUGIN_ROOT}\` means \`node_modules/alo-design\`, once \`npm install\` has run in the site folder. The npm package holds the kit, the layouts, the house CSS and fonts, and the sample site, but not \`DESIGN.md\`, \`DESIGN.dark.md\` or \`previews/\`. Read those on GitHub, at https://github.com/alo-exp/design, at the tag v${KIT_VERSION}.`,
   ].join('\n');
@@ -133,7 +139,7 @@ export function managedFiles(config) {
     { file: path.join(root, WORKFLOW_PATH), content: fill(read('workflow', 'pages.yml'), workflowValues(config), 'workflow/pages.yml'), hint: siteHint },
     { file: path.join(config.dir, 'playwright.config.js'), content: read('playwright.config.js'), hint: siteHint },
     { file: path.join(config.dir, 'content', 'CONTRACT.md'), content: fill(read('content', 'CONTRACT.md'), contractValues(config), 'content/CONTRACT.md'), hint: siteHint },
-    { file: path.join(root, AGENTS_PATH), content: agentsFile(config), hint: 'keep your own notes for coding agents in CLAUDE.md' },
+    { file: path.join(briefDirOf(config), AGENTS_PATH), content: agentsFile(config), hint: 'keep your own notes for coding agents in CLAUDE.md' },
   ];
   return entries.map(({ file, content, hint }) => ({ file, label: rel(file), content, hint }));
 }
@@ -153,7 +159,7 @@ async function templateFiles(prefix = '') {
   return out.sort();
 }
 
-export async function scaffold({ dir, name, repo, slug, tagline, description, domain, siteDir } = {}) {
+export async function scaffold({ dir, name, repo, slug, tagline, description, domain, siteDir, agentBrief } = {}) {
   if (!dir) throw new Error('the folder to create the site in is required');
   const target = path.resolve(dir);
   const site = siteDir ?? (path.basename(target) === 'site' ? 'site' : '.');
@@ -170,6 +176,8 @@ export async function scaffold({ dir, name, repo, slug, tagline, description, do
     description: json(description ?? `${name ?? 'This project'} is an Ālo Labs project. Replace this sentence with what it does and who it is for.`),
     siteDir: json(site), kit: KIT_VERSION,
     domain: domain ? `domain: ${json(domain)}` : '# domain: your-site.example.org   # optional: serve the site from your own domain (writes CNAME)',
+    // Root is the default, so only another place is written; the configuration check rejects an unknown one.
+    agentBrief: agentBrief === undefined || agentBrief === 'root' ? '' : `agentBrief: ${AGENT_BRIEF_PLACES.includes(agentBrief) ? agentBrief : json(agentBrief)}`,
   };
   const source = fill(await readFile(path.join(TEMPLATE_DIR, CONFIG_FILE), 'utf8'), answers, CONFIG_FILE);
   const config = parseConfig(source, { dir: target }); // throws one ConfigError that lists every problem
@@ -184,8 +192,10 @@ export async function scaffold({ dir, name, repo, slug, tagline, description, do
     else if (rel.endsWith('.png')) writes.push([file, await readFile(path.join(TEMPLATE_DIR, ...rel.split('/')))]);
     else writes.push([file, fill(await readFile(path.join(TEMPLATE_DIR, ...rel.split('/')), 'utf8'), common, rel)]);
   }
-  // The files at the repository root: the Pages workflow, the agent brief and the file that imports it.
-  const rootFiles = [WORKFLOW_PATH, AGENTS_PATH, CLAUDE_PATH].map((rel) => path.join(root, rel));
+  // The files outside the site's own tree: the Pages workflow at the repository root, and the agent brief and the
+  // file that imports it, in the brief's folder (the repository root unless the site keeps them itself).
+  const brief = briefDirOf(config);
+  const rootFiles = [path.join(root, WORKFLOW_PATH), path.join(brief, AGENTS_PATH), path.join(brief, CLAUDE_PATH)];
   const [workflow, agents, claude] = rootFiles;
   writes.push([workflow, managed.get(workflow)], [agents, managed.get(agents)], [claude, await readFile(CLAUDE_TEMPLATE, 'utf8')]);
 
@@ -198,7 +208,7 @@ export async function scaffold({ dir, name, repo, slug, tagline, description, do
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, content);
   }
-  return { dir: target, root, files: writes.map(([file]) => path.relative(root, file).split(path.sep).join('/')).sort(), config };
+  return { dir: target, root, brief, files: writes.map(([file]) => path.relative(root, file).split(path.sep).join('/')).sort(), config };
 }
 
 const CREATE_USAGE = `Usage: alo-site create <dir> --name <name> --repo <https://github.com/owner/name> [options]
@@ -212,6 +222,8 @@ const CREATE_USAGE = `Usage: alo-site create <dir> --name <name> --repo <https:/
   --domain <host>        A custom domain, such as docs.example.org (writes CNAME)
   --site-dir <path>      The site folder's path from the repository root (default: site when <dir> is
                          called site, otherwise . : <dir> is the repository root)
+  --agent-brief <where>  Where AGENTS.md and CLAUDE.md go: root (the default) or site, the site folder,
+                         for a repository whose root already has its own AGENTS.md or CLAUDE.md
 `;
 
 export async function create({ args, cwd = process.cwd() } = {}) {
@@ -220,7 +232,7 @@ export async function create({ args, cwd = process.cwd() } = {}) {
   try {
     parsed = parseArgs({
       args, strict: true, allowPositionals: true,
-      options: { name: { type: 'string' }, repo: { type: 'string' }, slug: { type: 'string' }, tagline: { type: 'string' }, description: { type: 'string' }, domain: { type: 'string' }, 'site-dir': { type: 'string' }, help: { type: 'boolean' } },
+      options: { name: { type: 'string' }, repo: { type: 'string' }, slug: { type: 'string' }, tagline: { type: 'string' }, description: { type: 'string' }, domain: { type: 'string' }, 'site-dir': { type: 'string' }, 'agent-brief': { type: 'string' }, help: { type: 'boolean' } },
     });
   } catch (error) { return usage(error.message); }
   const { values, positionals } = parsed;
@@ -228,13 +240,14 @@ export async function create({ args, cwd = process.cwd() } = {}) {
   if (positionals.length !== 1) return usage('give the folder to create the site in');
   if (!values.name) return usage('--name is required');
   if (!values.repo) return usage('--repo is required');
+  if (values['agent-brief'] !== undefined && !AGENT_BRIEF_PLACES.includes(values['agent-brief'])) return usage(`--agent-brief must be ${AGENT_BRIEF_PLACES.join(' or ')}`);
   try {
     const result = await scaffold({ dir: path.resolve(cwd, positionals[0]), name: values.name, repo: values.repo, slug: values.slug, tagline: values.tagline,
-      description: values.description, domain: values.domain, siteDir: values['site-dir'] });
+      description: values.description, domain: values.domain, siteDir: values['site-dir'], agentBrief: values['agent-brief'] });
     const here = (file) => path.relative(cwd, file) || '.';
     console.log(`Created the ${result.config.name} site in ${here(result.dir)}
   Pages workflow: ${here(path.join(result.root, WORKFLOW_PATH))}
-  Agent brief:    ${here(path.join(result.root, AGENTS_PATH))}, imported by ${here(path.join(result.root, CLAUDE_PATH))}
+  Agent brief:    ${here(path.join(result.brief, AGENTS_PATH))}, imported by ${here(path.join(result.brief, CLAUDE_PATH))}
   Kit version:    ${KIT_VERSION} (alo-design is pinned to v${KIT_VERSION} in package.json)
 
 Next:
@@ -291,8 +304,12 @@ export async function upgrade({ args, cwd = process.cwd() } = {}) {
         if (!existsSync(managed.file) || readFileSync(managed.file, 'utf8') !== managed.content) { await writeFile(managed.file, managed.content); changed.push(managed.label); }
       }
       // CLAUDE.md is the team's file: the kit writes it only when it is missing, and never changes it.
-      const claude = path.join(repoRootOf(config), CLAUDE_PATH);
-      if (!existsSync(claude)) { await writeFile(claude, await readFile(CLAUDE_TEMPLATE, 'utf8')); changed.push(CLAUDE_PATH); }
+      const fresh = loadConfig(dir);
+      const claude = path.join(briefDirOf(fresh), CLAUDE_PATH);
+      if (!existsSync(claude)) {
+        await writeFile(claude, await readFile(CLAUDE_TEMPLATE, 'utf8'));
+        changed.push(path.relative(repoRootOf(fresh), claude).split(path.sep).join('/'));
+      }
     }
     console.log(`${config.name}: kit ${config.kit} -> ${version}. ${changed.length > 0 ? `Updated ${changed.join(', ')}.` : 'Nothing needed changing.'}`);
     if (!pinned) console.log('package.json does not pin alo-design to a GitHub tag (it points elsewhere), so it was left as it is.');

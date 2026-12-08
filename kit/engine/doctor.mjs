@@ -15,7 +15,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { KIT_ROOT, KIT_VERSION, loadConfig, repoRootOf } from './config.mjs';
+import { KIT_ROOT, KIT_VERSION, briefDirOf, loadConfig, repoRootOf } from './config.mjs';
 import { AGENTS_PATH, CLAUDE_PATH, managedFiles } from './scaffold.mjs';
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'test-results', '.git']);
@@ -142,9 +142,11 @@ export async function checkSite(siteDir) {
   }
 
   // CLAUDE.md is the team's file, so its other content is not compared. Claude Code reads the brief only through its import.
-  const claude = path.join(repoRootOf(config), CLAUDE_PATH);
-  if (!existsSync(claude)) problems.push(`${CLAUDE_PATH} is missing, so Claude Code would not read ${AGENTS_PATH}. Run npx alo-site upgrade ${KIT_VERSION} to write it`);
-  else if (!/^@AGENTS\.md[ \t]*$/m.test(readFileSync(claude, 'utf8'))) problems.push(`${CLAUDE_PATH} does not import ${AGENTS_PATH}, so Claude Code would not read the brief. Add the line @AGENTS.md`);
+  // It sits beside AGENTS.md: at the repository root, or in the site folder with `agentBrief: site`.
+  const claude = path.join(briefDirOf(config), CLAUDE_PATH);
+  const claudeLabel = path.relative(repoRootOf(config), claude).split(path.sep).join('/');
+  if (!existsSync(claude)) problems.push(`${claudeLabel} is missing, so Claude Code would not read ${AGENTS_PATH}. Run npx alo-site upgrade ${KIT_VERSION} to write it`);
+  else if (!/^@AGENTS\.md[ \t]*$/m.test(readFileSync(claude, 'utf8'))) problems.push(`${claudeLabel} does not import ${AGENTS_PATH}, so Claude Code would not read the brief. Add the line @AGENTS.md`);
 
   problems.push(...await copiesOfHouseFiles(dir));
 

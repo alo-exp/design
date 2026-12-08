@@ -245,7 +245,7 @@ describe('the site kit is named in the written docs', () => {
 
   test(`${README}: a table row for kit/, a "Start a site" quick start, and upgrade and doctor`, () => {
     const text = docText(README);
-    for (const needle of ['| `kit/` |', '## Start a site', 'alo-site create', 'alo-site upgrade', 'alo-site doctor', 'kit/README.md', 'site.config.yaml', 'v0.3.1', 'AGENTS.md']) {
+    for (const needle of ['| `kit/` |', '## Start a site', 'alo-site create', 'alo-site upgrade', 'alo-site doctor', 'kit/README.md', 'site.config.yaml', 'v0.3.2', 'AGENTS.md']) {
       assert.ok(text.includes(needle), `README lacks "${needle}"`);
     }
     assert.ok(text.indexOf('## Start a site') > -1 && text.indexOf('## Start a site') < text.indexOf('## Quick start for a single page'), 'the kit comes before the single-page quick start');

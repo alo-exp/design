@@ -26,11 +26,11 @@ You need Node.js 22 or later. From the root of the project's repository:
 node "${CLAUDE_PLUGIN_ROOT}/kit/bin/alo-site.mjs" create site --name "<Name>" --repo https://github.com/<owner>/<repo>
 ```
 
-Add `--tagline`, `--description` and, for a custom domain, `--domain` when you know them. `create` writes the sample site into `site/`, the Pages workflow to `.github/workflows/pages.yml`, and two files at the repository root: `AGENTS.md`, this brief for coding agents, which the kit manages, and `CLAUDE.md`, a one-line file that imports `AGENTS.md` for Claude Code. It refuses a non-empty folder, and a workflow, `AGENTS.md` or `CLAUDE.md` that already exists at the root; never delete the owner's files to get past that.
+Add `--tagline`, `--description` and, for a custom domain, `--domain` when you know them. `create` writes the sample site into `site/`, the Pages workflow to `.github/workflows/pages.yml`, and two files at the repository root: `AGENTS.md`, this brief for coding agents, which the kit manages, and `CLAUDE.md`, a one-line file that imports `AGENTS.md` for Claude Code. It refuses a non-empty folder, and a workflow, `AGENTS.md` or `CLAUDE.md` that already exists at the root; never delete the owner's files to get past that. When the repository already has its own `AGENTS.md` or `CLAUDE.md` at the root, add `--agent-brief site`: the brief and `CLAUDE.md` then go into the site folder instead, and the root files are left alone.
 
 Then, inside the site folder (`site/` by default):
 
-1. `npm install`. The `package.json` pins `alo-design` as `github:alo-exp/design#v0.3.1`; commit the `package-lock.json` it writes, because the workflow runs `npm ci`.
+1. `npm install`. The `package.json` pins `alo-design` as `github:alo-exp/design#v0.3.2`; commit the `package-lock.json` it writes, because the workflow runs `npm ci`.
 2. `npx playwright install chromium`, once, for the browser tests and the social preview.
 
 The rule that keeps every site consistent: **never copy a house file into the site.** The layouts, the header and footer, the house CSS and script, the fonts, the favicon and the search script come from the kit at build time. If the site seems to need a change to one of them, the change belongs in `alo-design`, not in the site: tell the owner.
@@ -41,6 +41,7 @@ Edit `site.config.yaml`. Every key is in the guide's configuration reference, an
 
 - `name`, `tagline`, `description`: plain and specific. The description is what search results and link previews show; one or two sentences on what the project does and for whom.
 - `stage`: `alpha`, `beta` or `stable`, as the project really is.
+- `license`: the project's licence as the footer and the landing page name it, such as `MIT` (the default) or `BUSL 1.1`. Read it from the project's `LICENSE`.
 - `version`: read it from the project, for example `{ file: ../package.json, key: version }`, rather than typing a number that will go stale.
 - `nav`: three or four in-page anchors on the landing page, matching the `id` of its sections. `cta`: the one action you most want a visitor to take, usually install.
 - `sections`: keep `docs` and `help` unless the owner asks for more (two to four). Give each a one-line `summary` that says who it is for.

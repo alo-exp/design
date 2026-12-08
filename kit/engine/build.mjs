@@ -64,7 +64,7 @@ export async function build({ siteDir = process.cwd(), siteUrl = process.env.SIT
     root, version: config.version, slug: config.slug, tagline: escapeHtml(config.tagline), themeKey: config.themeKey,
     description: escapeHtml(config.description), css: cssPath, themeScript: themeScript.replace(/^\s*\/\/.*\n/gm, '').trim(), repo: config.repo, releases: `${config.repo}/releases`,
     docsJs: docsJsPath, pageTitle: escapeHtml(`${config.name}: ${config.tagline}`),
-    ctaLabel: escapeHtml(config.cta.label),
+    ctaLabel: escapeHtml(config.cta.label), license: escapeHtml(config.license),
   };
 
   // A configured link: "#x" is in-page on the landing page and goes back to it elsewhere; a site path is

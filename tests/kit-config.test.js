@@ -31,7 +31,7 @@ describe('the fixture site configuration', () => {
     assert.equal(config.name, 'Sample');
     assert.equal(config.slug, 'sample');
     assert.equal(config.version, '1.4.2');
-    assert.equal(config.kit, '0.3.1');
+    assert.equal(config.kit, '0.3.2');
     assert.equal(config.stage, 'alpha');
     assert.equal(config.dir, FIXTURE_SITE);
   });

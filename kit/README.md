@@ -36,12 +36,13 @@ node "${CLAUDE_PLUGIN_ROOT}/kit/bin/alo-site.mjs" create site --name "Sample" --
 | `--description` | One or two sentences for search results and link previews. |
 | `--domain` | A custom domain such as `docs.example.org`. Writes `CNAME`. |
 | `--site-dir` | The site folder's path from the repository root. Default: `site` when `<dir>` is called `site`, otherwise `.` (the folder is the repository root). |
+| `--agent-brief` | Where `AGENTS.md` and `CLAUDE.md` go: `root` (the default) or `site`, the site folder. Use `site` when the repository root already has its own `AGENTS.md` or `CLAUDE.md`. Writes `agentBrief: site` into `site.config.yaml`. |
 
-It writes the sample site into `<dir>`, and three files at the repository root, found from `<dir>` and `--site-dir`: the Pages workflow at `.github/workflows/pages.yml`, the agent brief `AGENTS.md` (the [agent prompt](AGENT-PROMPT.md) under a notice that says where the site is), and `CLAUDE.md`, a one-line file that imports `AGENTS.md` for Claude Code. It does not run git, create the repository, enable Pages or run npm; those are yours. It refuses a non-empty folder, and a workflow, `AGENTS.md` or `CLAUDE.md` that already exists at the root, and writes nothing in that case.
+It writes the sample site into `<dir>`, and three files at the repository root, found from `<dir>` and `--site-dir`: the Pages workflow at `.github/workflows/pages.yml`, the agent brief `AGENTS.md` (the [agent prompt](AGENT-PROMPT.md) under a notice that says where the site is), and `CLAUDE.md`, a one-line file that imports `AGENTS.md` for Claude Code. It does not run git, create the repository, enable Pages or run npm; those are yours. It refuses a non-empty folder, and a workflow, `AGENTS.md` or `CLAUDE.md` that already exists at the root, and writes nothing in that case. When the repository already has its own `AGENTS.md` or `CLAUDE.md` at the root, pass `--agent-brief site`: the brief and `CLAUDE.md` then go into the site folder, where Claude Code and Codex read them when they work on the site, and the root files are left alone. The workflow still goes to the root.
 
 Then:
 
-1. `cd site && npm install`. This fetches `alo-design` at the tag `github:alo-exp/design#v0.3.1` that `package.json` pins, so that tag has to exist on GitHub. Commit the `package-lock.json` it writes; the workflow runs `npm ci`.
+1. `cd site && npm install`. This fetches `alo-design` at the tag `github:alo-exp/design#v0.3.2` that `package.json` pins, so that tag has to exist on GitHub. Commit the `package-lock.json` it writes; the workflow runs `npm ci`.
 2. Edit `site.config.yaml`, `landing.html` and `content/`.
 3. Run `npm run og` to draw `og.png` from your name and headline. The scaffold ships a placeholder so the first build works.
 4. Run `npm test`, `npm run build` and `npm run test:browser`. The first time, `npx playwright install chromium`.
@@ -71,9 +72,9 @@ The kit owns everything else, and the build adds it: the page layouts and partia
 - `content/CONTRACT.md`, the content contract for the site's contributors;
 - `playwright.config.js`;
 - `.github/workflows/pages.yml`, at the repository root;
-- `AGENTS.md`, at the repository root: the [agent prompt](AGENT-PROMPT.md) under a notice that says where the site is and how to read it.
+- `AGENTS.md`, at the repository root, or in the site folder with `agentBrief: site`: the [agent prompt](AGENT-PROMPT.md) under a notice that says where the site is and how to read it.
 
-`CLAUDE.md`, also at the repository root, is written once and is the team's after that. It imports `AGENTS.md` with the line `@AGENTS.md`, which is how Claude Code reads the brief, and [doctor](#doctor) fails only when that line is missing. Keep your own notes for coding agents in `CLAUDE.md`, below the import.
+`CLAUDE.md`, beside `AGENTS.md`, is written once and is the team's after that. It imports `AGENTS.md` with the line `@AGENTS.md`, which is how Claude Code reads the brief, and [doctor](#doctor) fails only when that line is missing. Keep your own notes for coding agents in `CLAUDE.md`, below the import.
 
 The accent is the house accent, the same in every project. The configuration has no colour or accent setting, a colour-like key is rejected with a message that says so, and `project.css` may not hold a colour value or redefine a house token.
 
@@ -82,7 +83,7 @@ The accent is the house accent, the same in every project. The configuration has
 `site.config.yaml` is validated when it is read. An unknown key is an error, every problem is listed at once, and each message names the key. This is every key:
 
 ```yaml
-kit: 0.3.1                  # the kit version the site is on
+kit: 0.3.2                  # the kit version the site is on
 name: Sample
 slug: sample                # theme key "sample-theme"
 tagline: A sample project
@@ -92,6 +93,8 @@ version: 1.2.3              # or { file: ../package.json, key: version }
 repo: https://github.com/alo-exp/sample
 branch: main
 siteDir: site
+agentBrief: root            # root | site: where AGENTS.md and CLAUDE.md go
+license: MIT                # named in the footer and the landing page's closing line
 url: https://alo-exp.github.io/sample/
 domain: sample.alolabs.dev
 nav:
@@ -127,6 +130,8 @@ allowedHosts: [github.com, alolabs.dev]
 | `repo` | Required. `https://github.com/<owner>/<name>`. Edit links, the footer and the releases link come from it. |
 | `branch` | The branch edit links and the deploy use. Default `main`. |
 | `siteDir` | The site folder's path from the repository root. Default `site`; `.` when the site is the repository. |
+| `agentBrief` | Where the agent brief `AGENTS.md` and the `CLAUDE.md` that imports it live: `root`, the repository root (the default), or `site`, the site folder. Choose `site` when the repository keeps its own `AGENTS.md` or `CLAUDE.md` at the root. Create, upgrade, doctor and the workflow follow it. |
+| `license` | The licence the site names, as in "MIT licensed" in the footer and on the landing page. Default `MIT`. At most 40 characters: letters, digits, spaces, dots, plus signs and hyphens, such as `Apache-2.0` or `BUSL 1.1`. |
 | `url` | Where the site is served. Default: `https://<domain>/` when `domain` is set, otherwise `https://<owner>.github.io/<name>/`. The `SITE_URL` environment variable, or `--url`, overrides it at build time. |
 | `domain` | A bare host name. When set, the build writes `CNAME`. |
 | `nav` | Header links, each `label` and `href`. An `href` is an in-page anchor such as `#how`, an `https://` URL or a path on the site. |
@@ -159,14 +164,14 @@ The build makes one hashed stylesheet (fonts, house tokens, house CSS, then `pro
 
 ## Deploy on GitHub Pages
 
-The workflow at `.github/workflows/pages.yml` is rendered from the configuration. It runs on pushes to the branch and on pull requests that touch the site folder, any `externalDocs` source folder, the version file, `AGENTS.md` or the workflow itself. Pull requests build and test but never deploy; only the branch deploys.
+The workflow at `.github/workflows/pages.yml` is rendered from the configuration. It runs on pushes to the branch and on pull requests that touch the site folder, any `externalDocs` source folder, the version file, `AGENTS.md` (when it is at the root) or the workflow itself. Pull requests build and test but never deploy; only the branch deploys.
 
 The build job runs `npm ci`, `npm test`, `npm run build` with `SITE_URL` set by `actions/configure-pages` (so the build knows the real address, including a custom domain), installs Chromium, runs `npm run test:browser` and uploads `dist`. A failed browser run keeps its screenshots for a day. Every action is pinned to a commit.
 
 For this to work:
 
 1. Commit `package-lock.json`, because the workflow runs `npm ci`.
-2. The repository must be reachable for `github:alo-exp/design#v0.3.1` to install: public, or with a token. The tag in `package.json` must exist.
+2. The repository must be reachable for `github:alo-exp/design#v0.3.2` to install: public, or with a token. The tag in `package.json` must exist.
 3. In Settings > Pages choose "GitHub Actions" as the source.
 
 ## Custom domain
@@ -176,9 +181,9 @@ Set `domain: docs.example.org` in `site.config.yaml`. The build writes `CNAME`, 
 ## Upgrade
 
 ```sh
-npx alo-site upgrade 0.3.1
+npx alo-site upgrade 0.3.2
 npm install
-npx alo-site upgrade 0.3.1
+npx alo-site upgrade 0.3.2
 npm test && npm run build && npm run test:browser
 ```
 
@@ -189,7 +194,7 @@ npm test && npm run build && npm run test:browser
 `alo-site doctor` (`npm run doctor`) reports drift from the installed kit and exits 1 when it finds any:
 
 - a managed file (`content/CONTRACT.md`, `playwright.config.js`, `.github/workflows/pages.yml`, `AGENTS.md`) that is missing or differs from the kit's rendering;
-- a `CLAUDE.md` that is missing, or that does not import `AGENTS.md` with a line `@AGENTS.md`. The rest of `CLAUDE.md` is the team's and is not compared;
+- a `CLAUDE.md` beside `AGENTS.md` that is missing, or that does not import `AGENTS.md` with a line `@AGENTS.md`. The rest of `CLAUDE.md` is the team's and is not compared. With `agentBrief: site`, the root's own `AGENTS.md` and `CLAUDE.md` are not checked at all;
 - a copy of a house file in the site: any file with the same bytes as a file in `css/`, `assets/`, `kit/layouts/` or `kit/client/`, or with the name of one of the house CSS and script files;
 - a colour literal in `project.css` (a hex value, an `rgb`, `hsl` or `oklch` function and the like, or a colour name on a colour property), or a house token redefined there;
 - `kit:` in `site.config.yaml`, or the `alo-design` pin in `package.json`, that is not the installed kit's version.
